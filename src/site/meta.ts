@@ -37,6 +37,7 @@ export const meta: DemoMeta = {
       'A staff desk with a safe sign-in and today at a glance',
       'Day board for the team with one-press check-in',
       'A waiting list that books the next person when a place opens',
+      'Reminders for the team to send, written in each guest\'s language',
     ],
     ar: [
       'منشئ باقات مع معاينة حيّة متعددة الطبقات',
@@ -57,6 +58,7 @@ export const meta: DemoMeta = {
       'مكتب للفريق بتسجيل دخول آمن وملخص لليوم',
       'لوحة يومية للفريق مع تسجيل الوصول بضغطة',
       'قائمة انتظار تحجز للشخص التالي فور توفر مكان',
+      'رسائل تذكير جاهزة للإرسال بلغة كل ضيف',
     ],
   },
   views: ['', 'shop', 'build', 'cart', 'checkout', 'order', 'wedding', 'comfort', 'offline', 'privacy', 'send', 'open', 'subscription', 'recap', 'sessions', 'manage', 'desk'],

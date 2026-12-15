@@ -1,0 +1,29 @@
+---
+// The outbox: messages ready to copy and send.
+import type { Lang } from '../../types';
+import { en, ar } from './strings';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+---
+<section class="dk-panel" data-panel="messages" aria-labelledby="mo-h" data-lang={lang} data-copy={JSON.stringify(s)} hidden>
+  <h2 id="mo-h" tabindex="-1">{s.title}</h2>
+  <p class="mo-lead">{s.lead}</p>
+  <button class="zf-btn zf-btn--plum" type="button" data-mo-prepare>{s.prepare}</button>
+  <p class="kt-status" role="status" data-mo-status></p>
+  <ul class="mo-list" data-mo-list></ul>
+  <p data-mo-empty hidden>{s.empty}</p>
+</section>
+<style is:global>
+  [data-dk] .mo-lead { max-width: 65ch; margin: 0 0 16px; line-height: 1.6; }
+  .mo-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+  .mo-list li { display: grid; gap: 10px; align-content: start; padding: 16px; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 14px; }
+  .mo-code { white-space: nowrap; }
+  .mo-list p { margin: 0; line-height: 1.6; }
+  .mo-list blockquote { margin: 0; padding: 12px 14px; border-radius: 4px 14px 14px; background: color-mix(in srgb, currentColor 8%, transparent); line-height: 1.6; text-align: start; font-size: inherit; font-style: normal; }
+</style>
+<script>
+  import { init } from './messages-panel';
+  const panel = document.querySelector<HTMLElement>('[data-panel=messages]');
+  if (panel) init(panel);
+</script>

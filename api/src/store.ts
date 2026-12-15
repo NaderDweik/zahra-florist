@@ -11,6 +11,8 @@ export interface Store {
   insert(table: TableName, row: Row): Promise<boolean>;
   /** rows changed: 0 when nothing matched, or the new values are already taken */
   update(table: TableName, where: Where, set: Row): Promise<number>;
+  /** rows removed */
+  remove(table: TableName, where: Where): Promise<number>;
 }
 
 export interface Table { key: string[]; unique: string[][]; columns: string[] }
@@ -22,6 +24,7 @@ export const tables = {
   },
   attempts: { key: ['bucket', 'n'], unique: [], columns: ['bucket', 'n', 'at'] },
   waiting: { key: ['code'], unique: [['hold']], columns: ['code', 'item', 'day', 'time', 'status', 'name', 'phone', 'lang', 'created', 'hold'] },
+  outbox: { key: ['booking', 'kind', 'day', 'time'], unique: [], columns: ['booking', 'kind', 'day', 'time', 'phone', 'lang', 'body', 'created', 'sent'] },
 } satisfies Record<string, Table>;
 export type TableName = keyof typeof tables;
 

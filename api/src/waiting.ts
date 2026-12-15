@@ -1,5 +1,6 @@
 // The waiting list: the moment a place opens, the first person in line gets it.
 import type { Ctx } from './http';
+import { queue } from './messages';
 import { isOffered, itemById } from './rules';
 import { takePlace } from './routes/bookings';
 import type { Booking } from './store';
@@ -30,6 +31,7 @@ export async function fillFromLine(ctx: Ctx, when: When): Promise<Booking[]> {
       break; // full again
     }
     placed.push(b);
+    await queue(ctx, 'placed', b);
   }
   return placed;
 }

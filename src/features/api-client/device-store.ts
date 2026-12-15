@@ -39,6 +39,12 @@ export function deviceStore(storage: Storage, prefix: string, examples: Examples
       save(t, [row]);
       return true;
     },
+    async remove(t, where) {
+      const mine = saved(t);
+      const kept = mine.filter((r) => !fits(r, where));
+      if (kept.length < mine.length) storage.setItem(prefix + t, JSON.stringify(kept));
+      return mine.length - kept.length;
+    },
     async update(t, where, set) {
       const rows = all(t);
       const hit = rows.filter((r) => fits(r, where));
