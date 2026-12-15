@@ -26,6 +26,17 @@ const icon = `data:image/svg+xml,${encodeURIComponent(mark)}`;
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href={meta.fontsUrl} />
+    <script is:inline>
+      // Moonlight: apply the remembered or system choice before the first paint.
+      // Keep in step with resolveTheme in src/features/moonlight-theme/logic.ts.
+      (function () {
+        try {
+          var c = localStorage.getItem('zahra-florist:theme');
+          var dark = c === 'moon' || (c !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) document.documentElement.setAttribute('data-zf-theme', 'moon');
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <slot />
