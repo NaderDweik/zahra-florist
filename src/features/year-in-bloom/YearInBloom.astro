@@ -1,0 +1,267 @@
+---
+// Year in bloom (#/recap): a recap card for this year or the last, drawn on a canvas and downloadable as a PNG.
+import type { Lang } from '../../types';
+import { en, ar } from './strings';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+---
+<section class="zf-view kt-view" data-view="recap" aria-labelledby="kt-h-recap" hidden>
+  <div class="zf-wrap" data-rc data-lang={lang} data-copy={JSON.stringify(s)}>
+    <p class="zf-kicker">{s.kicker}</p>
+    <h1 class="zf-h1" id="kt-h-recap" tabindex="-1">{s.title}</h1>
+    <p class="kt-lead">{s.lead}</p>
+
+    <div class="zf-rc__years" role="group" aria-label={s.title}>
+      <button type="button" class="zf-btn zf-btn--line zf-btn--sm" data-rc-year="this" aria-pressed="true">{s.years.this}</button>
+      <button type="button" class="zf-btn zf-btn--line zf-btn--sm" data-rc-year="last" aria-pressed="false">{s.years.last}</button>
+    </div>
+
+    <div class="kt-grid">
+      <section class="kt-card zf-rc__card" aria-labelledby="kt-h-rc-card">
+        <h2 id="kt-h-rc-card">{s.card.title}</h2>
+        <figure class="zf-rc__figure">
+          <canvas class="zf-rc__canvas" width="1080" height="1350" data-rc-canvas role="img"></canvas>
+        </figure>
+        <p class="kt-status" data-rc-status aria-live="polite"></p>
+        <button type="button" class="zf-btn zf-btn--plum" data-rc-download>{s.download}</button>
+        <p class="kt-status" data-rc-nocanvas hidden>{s.noCanvas}</p>
+      </section>
+
+      <section class="kt-card" aria-labelledby="kt-h-rc-counts">
+        <h2 id="kt-h-rc-counts">{s.countsTitle}</h2>
+        <p>{s.countsText}</p>
+        <p class="zf-rc__sample" data-rc-sample hidden>{s.sampleNote}</p>
+        <ul class="kt-list zf-rc__list" data-rc-list></ul>
+      </section>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { en, ar } from './strings';
+  import { readRecapData, recapFor, STORE, type Recap } from './logic';
+  import type { Lang } from '../../site/content';
+
+  type Copy = typeof en;
+  const PLUM = '#6a2a57';
+  const INK = '#2a1a26';
+  const LEAF = '#3f6b43';
+  const BLUSH = '#f6d5d1';
+  const PAPER = '#fdf8f5';
+
+  const root = document.querySelector<HTMLElement>('[data-rc]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const t = (JSON.parse(root.dataset.copy ?? 'null') as Copy | null) ?? en;
+    const lang: Lang = root.dataset.lang === 'ar' ? 'ar' : 'en';
+    const q = <E extends HTMLElement>(sel: string) => root.querySelector<E>(sel) as E;
+    const canvas = q<HTMLCanvasElement>('[data-rc-canvas]');
+    const status = q<HTMLParagraphElement>('[data-rc-status]');
+    const download = q<HTMLButtonElement>('[data-rc-download]');
+    const nocanvas = q<HTMLParagraphElement>('[data-rc-nocanvas]');
+    const sample = q<HTMLParagraphElement>('[data-rc-sample]');
+    const list = q<HTMLUListElement>('[data-rc-list]');
+    const yearButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-rc-year]'));
+    let current: Recap | null = null;
+    let yearKey: 'this' | 'last' = 'this';
+    let drawing = 0;
+
+    const read = (key: string) => { try { return localStorage.getItem(key); } catch { return null; } };
+    const yearNumber = () => (yearKey === 'this' ? new Date().getFullYear() : new Date().getFullYear() - 1);
+
+    const ctxOrNull = () => (canvas.getContext ? canvas.getContext('2d') : null);
+
+    async function loadFonts() {
+      try {
+        await Promise.all([
+          document.fonts.load('64px "Playfair Display"'),
+          document.fonts.load('36px "Outfit"'),
+          document.fonts.load('600 36px "Outfit"'),
+          document.fonts.load('700 64px "Lateef"'),
+          document.fonts.load('36px "Noto Sans Arabic"'),
+        ]);
+        await document.fonts.ready;
+      } catch { /* fonts that do not load fall back to the system face */ }
+    }
+
+    function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    async function draw(r: Recap): Promise<boolean> {
+      const ctx = ctxOrNull();
+      if (!ctx) return false;
+      const token = ++drawing;
+      await loadFonts();
+      if (token !== drawing) return true;
+      const W = canvas.width;
+      const H = canvas.height;
+      const headFont = lang === 'ar' ? '700 72px "Lateef", "Playfair Display", serif' : '600 72px "Playfair Display", serif';
+      const bodyFont = lang === 'ar' ? '36px "Noto Sans Arabic", sans-serif' : '36px "Outfit", sans-serif';
+      const numFont = '600 150px "Playfair Display", serif';
+
+      ctx.fillStyle = PAPER;
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = PLUM;
+      ctx.fillRect(0, 0, W, 520);
+
+      // a bloom in the corner, made of petals in the site's blush and leaf colours
+      const cx = W - 140;
+      const cy = 150;
+      for (let i = 0; i < 8; i++) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate((i * Math.PI) / 4);
+        ctx.beginPath();
+        ctx.ellipse(0, -48, 22, 48, 0, 0, Math.PI * 2);
+        ctx.fillStyle = i % 2 ? BLUSH : '#b8325f';
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.beginPath();
+      ctx.arc(cx, cy, 16, 0, Math.PI * 2);
+      ctx.fillStyle = LEAF;
+      ctx.fill();
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = PAPER;
+      ctx.font = bodyFont;
+      ctx.fillText(t.card.brand, W / 2, 120);
+      ctx.font = headFont;
+      ctx.fillText(t.card.title, W / 2, 250);
+      ctx.font = numFont;
+      ctx.fillText(String(r.year), W / 2, 440);
+
+      const tiles: [string, number][] = [
+        [t.stats.stems, r.stems],
+        [t.stats.orders, r.orders],
+        [t.stats.links, r.links],
+        [t.stats.kept, r.kept],
+      ];
+      const tw = 440;
+      const th = 300;
+      tiles.forEach(([label, value], i) => {
+        const x = 70 + (i % 2) * (tw + 40);
+        const y = 600 + Math.floor(i / 2) * (th + 40);
+        roundRect(ctx, x, y, tw, th, 28);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.strokeStyle = PLUM;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.fillStyle = PLUM;
+        ctx.font = numFont;
+        ctx.fillText(String(value), x + tw / 2, y + 170);
+        ctx.fillStyle = INK;
+        ctx.font = bodyFont;
+        ctx.fillText(label, x + tw / 2, y + 245);
+      });
+
+      if (r.sample) {
+        // top-left corner, clear of the title and the bloom
+        roundRect(ctx, 50, 56, 270, 58, 29);
+        ctx.fillStyle = LEAF;
+        ctx.fill();
+        ctx.fillStyle = PAPER;
+        ctx.font = '600 30px "Outfit", sans-serif';
+        ctx.fillText(t.card.sample, 185, 96);
+      }
+      ctx.fillStyle = INK;
+      ctx.font = bodyFont;
+      ctx.fillText(t.card.footer, W / 2, 1320);
+      return true;
+    }
+
+    const fmtNumbers = (r: Recap) => `${r.stems} · ${r.orders} · ${r.links} · ${r.kept}`;
+
+    function renderList(r: Recap) {
+      list.innerHTML = '';
+      const rows: [string, number][] = [
+        [t.stats.stems, r.stems],
+        [t.stats.orders, r.orders],
+        [t.stats.links, r.links],
+        [t.stats.kept, r.kept],
+      ];
+      for (const [label, value] of rows) {
+        const li = document.createElement('li');
+        const a = document.createElement('span');
+        a.textContent = label;
+        const b = document.createElement('strong');
+        b.textContent = String(value);
+        li.append(a, b);
+        list.appendChild(li);
+      }
+      sample.hidden = !r.sample;
+      canvas.setAttribute('aria-label', `${t.card.title} ${r.year}: ${fmtNumbers(r)}${r.sample ? ` (${t.card.sample})` : ''}`);
+    }
+
+    function compute(): Recap {
+      const data = readRecapData({
+        [STORE.orders]: read(STORE.orders),
+        [STORE.order]: read(STORE.order),
+        [STORE.sent]: read(STORE.sent),
+        [STORE.subscription]: read(STORE.subscription),
+      });
+      return recapFor(yearNumber(), data);
+    }
+
+    async function show() {
+      if (!window.location.hash.startsWith('#/recap')) return;
+      yearButtons.forEach((b) => {
+        const on = b.dataset.rcYear === yearKey;
+        b.setAttribute('aria-pressed', String(on));
+        b.classList.toggle('zf-btn--plum', on);
+        b.classList.toggle('zf-btn--line', !on);
+      });
+      current = compute();
+      renderList(current);
+      const ok = await draw(current);
+      nocanvas.hidden = ok;
+      download.disabled = !ok;
+      status.textContent = ok ? t.ready : '';
+    }
+
+    yearButtons.forEach((b) => b.addEventListener('click', () => {
+      yearKey = b.dataset.rcYear === 'last' ? 'last' : 'this';
+      void show();
+    }));
+
+    download.addEventListener('click', () => {
+      canvas.toBlob((blob) => {
+        if (!blob) { status.textContent = t.noCanvas; return; }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `zahra-flowers-${current?.year ?? yearNumber()}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        status.textContent = t.downloaded;
+      }, 'image/png');
+    });
+
+    window.addEventListener('hashchange', () => { void show(); });
+    void show();
+  }
+</script>
+
+<style is:global>
+  .zf-rc__years { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 22px; }
+  .zf-rc__figure { margin: 0 0 14px; }
+  .zf-rc__canvas { display: block; width: 100%; max-width: 420px; height: auto; margin-inline: auto; border-radius: 12px; border: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
+  .zf-rc__list { margin-top: 10px; }
+  .zf-rc__list li { font-size: 1.05rem; }
+  .zf-rc__list strong { font-size: 1.4rem; font-variant-numeric: lining-nums; }
+  .zf-rc__sample { font-weight: 600; padding: 10px 12px; border-radius: 10px; border: 1px dashed color-mix(in srgb, currentColor 40%, transparent); }
+  .zf-rc__card .zf-btn { margin-top: 6px; }
+</style>
