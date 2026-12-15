@@ -16,6 +16,8 @@ import SeasonCalendar from '../features/season-calendar/SeasonCalendar.astro';
 import { en as seasonEn, ar as seasonAr } from '../features/season-calendar/strings';
 import ColourHarmony from '../features/colour-harmony/ColourHarmony.astro';
 import { en as harmEn, ar as harmAr } from '../features/colour-harmony/strings';
+import VaseMatcher from '../features/vase-matcher/VaseMatcher.astro';
+import { en as vaseEn, ar as vaseAr } from '../features/vase-matcher/strings';
 import { en as careEn, ar as careAr } from '../features/vase-life/strings';
 import { photosFor, type DemoPhoto } from '../photo';
 
@@ -57,6 +59,7 @@ const careT = isAr ? careAr : careEn;
 const datesT = isAr ? datesAr : datesEn;
 const seasonT = isAr ? seasonAr : seasonEn;
 const harmT = isAr ? harmAr : harmEn;
+const vaseT = isAr ? vaseAr : vaseEn;
 const heroNote = isAr ? 'الباقة تُرسم حسب اختيارك' : 'The bouquet is drawn from your choices';
 ---
 
@@ -321,6 +324,7 @@ const heroNote = isAr ? 'الباقة تُرسم حسب اختيارك' : 'The b
       </div>
 
       <ColourHarmony lang={lang} />
+      <VaseMatcher lang={lang} />
       <FlowerMeanings lang={lang} />
     </section>
 
@@ -576,6 +580,7 @@ const heroNote = isAr ? 'الباقة تُرسم حسب اختيارك' : 'The b
           <li><a href="#/shop" data-zf-jump=".zf-dates">{datesT.footer}</a></li>
           <li><a href="#/shop" data-zf-jump=".zf-season">{seasonT.footer}</a></li>
           <li><a href="#/build" data-zf-jump=".zf-harm">{harmT.footer}</a></li>
+          <li><a href="#/build" data-zf-jump=".zf-vase">{vaseT.footer}</a></li>
         </ul>
       </div>
       <div>
@@ -1213,12 +1218,13 @@ const heroNote = isAr ? 'الباقة تُرسم حسب اختيارك' : 'The b
     }, 60_000);
     // Colour harmony and the vase matcher (under the builder) add suggested stems here and read back how many fitted.
     root.addEventListener('zf-fill-builder', (e) => {
-      const d = (e as CustomEvent<{ counts: Counts; added: number }>).detail;
+      const d = (e as CustomEvent<{ counts: Counts; added: number; mode?: 'add' | 'set' }>).detail;
       if (!d) return;
-      const r = addCounts(draft.stems, d.counts ?? {});
-      draft.stems = r.counts;
+      // 'set' replaces the draft with these counts; 'add' (the default) puts them on top of it. Empty results change nothing.
+      const r = addCounts(d.mode === 'set' ? {} : draft.stems, d.counts ?? {});
       d.added = r.added;
       if (r.added > 0) {
+        draft.stems = r.counts;
         saveDraft();
         renderBuilder();
       }
