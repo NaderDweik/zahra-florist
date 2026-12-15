@@ -24,6 +24,7 @@ export const meta: DemoMeta = {
       'Same-day delivery with a 2 pm cutoff and area fees',
       'Gift card with 160-character limit and live preview',
       'Cart, checkout and order confirmation, saved on the device',
+      'Wedding planner: tables, party and budget to a full list',
     ],
     ar: [
       'منشئ باقات مع معاينة حيّة متعددة الطبقات',
@@ -31,12 +32,13 @@ export const meta: DemoMeta = {
       'توصيل في اليوم نفسه مع إغلاق الساعة 2 ظهراً ورسوم المناطق',
       'بطاقة هدية بحد 160 حرفاً ومعاينة مباشرة',
       'سلة وإتمام طلب وتأكيد، محفوظة على الجهاز',
+      'مخطط الأعراس: الطاولات والوصيفات والميزانية إلى قائمة كاملة',
     ],
   },
-  views: ['', 'shop', 'build', 'cart', 'checkout', 'order'],
+  views: ['', 'shop', 'build', 'cart', 'checkout', 'order', 'wedding'],
   pages: {
-    en: ['Home', 'Occasion shop', 'Bouquet builder', 'Cart', 'Checkout', 'Order'],
-    ar: ['الرئيسية', 'متجر المناسبات', 'منشئ الباقات', 'السلة', 'إتمام الطلب', 'الطلب'],
+    en: ['Home', 'Occasion shop', 'Bouquet builder', 'Cart', 'Checkout', 'Order', 'Wedding planner'],
+    ar: ['الرئيسية', 'متجر المناسبات', 'منشئ الباقات', 'السلة', 'إتمام الطلب', 'الطلب', 'مخطط الأعراس'],
   },
   palette: [
     { name: { en: 'Mulberry plum', ar: 'توت بري برقوقي' }, hex: '#6a2a57' },
