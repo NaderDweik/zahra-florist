@@ -33,6 +33,7 @@ export const meta: DemoMeta = {
       'Year in bloom: a recap card of flowers sent and dates kept, downloadable as a picture',
       'Flower classes: live places for the next two weeks, from the site\'s own API',
       'Session booking with a code in one short form',
+      'Guests move or cancel a session with a code or a private link',
     ],
     ar: [
       'منشئ باقات مع معاينة حيّة متعددة الطبقات',
@@ -49,12 +50,13 @@ export const meta: DemoMeta = {
       'عامك بالزهور: بطاقة ملخص للزهور المرسلة والمواعيد المحفوظة، تُنزَّل صورةً',
       'دروس الزهور: الأماكن المتبقية مباشرةً لأسبوعين قادمين',
       'حجز الجلسات بنموذج قصير مع رمز للحجز',
+      'نقل حجز الجلسة أو إلغاؤه برمز أو رابط خاص',
     ],
   },
-  views: ['', 'shop', 'build', 'cart', 'checkout', 'order', 'wedding', 'comfort', 'offline', 'privacy', 'send', 'open', 'subscription', 'recap', 'sessions'],
+  views: ['', 'shop', 'build', 'cart', 'checkout', 'order', 'wedding', 'comfort', 'offline', 'privacy', 'send', 'open', 'subscription', 'recap', 'sessions', 'manage'],
   pages: {
-    en: ['Home', 'Occasion shop', 'Bouquet builder', 'Cart', 'Checkout', 'Order', 'Wedding planner', 'Comfort settings', 'Offline app', 'Privacy centre', 'Send a bouquet', 'Open a bouquet', 'Flower subscription', 'Year in bloom', 'Flower classes'],
-    ar: ['الرئيسية', 'متجر المناسبات', 'منشئ الباقات', 'السلة', 'إتمام الطلب', 'الطلب', 'مخطط الأعراس', 'إعدادات الراحة', 'التطبيق دون إنترنت', 'مركز الخصوصية', 'أرسلي باقة', 'افتحي باقة', 'اشتراك الزهور', 'عامك بالزهور', 'دروس الزهور'],
+    en: ['Home', 'Occasion shop', 'Bouquet builder', 'Cart', 'Checkout', 'Order', 'Wedding planner', 'Comfort settings', 'Offline app', 'Privacy centre', 'Send a bouquet', 'Open a bouquet', 'Flower subscription', 'Year in bloom', 'Flower classes', 'My session booking'],
+    ar: ['الرئيسية', 'متجر المناسبات', 'منشئ الباقات', 'السلة', 'إتمام الطلب', 'الطلب', 'مخطط الأعراس', 'إعدادات الراحة', 'التطبيق دون إنترنت', 'مركز الخصوصية', 'أرسلي باقة', 'افتحي باقة', 'اشتراك الزهور', 'عامك بالزهور', 'دروس الزهور', 'حجز الجلسة'],
   },
   palette: [
     { name: { en: 'Mulberry plum', ar: 'توت بري برقوقي' }, hex: '#6a2a57' },

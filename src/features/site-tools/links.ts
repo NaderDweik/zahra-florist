@@ -9,4 +9,5 @@ export const toolLinks: ToolLink[] = [
   { hash: '#/subscription', en: 'Flower subscription', ar: 'اشتراك الزهور' },
   { hash: '#/recap', en: 'Your year in bloom', ar: 'عامك بالزهور' },
   { hash: '#/sessions', en: 'Flower classes', ar: 'دروس الزهور' },
+  { hash: '#/manage', en: 'My session booking', ar: 'حجز الجلسة' },
 ];

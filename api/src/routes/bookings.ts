@@ -2,6 +2,7 @@ import { fail, ok, text, type Ctx, type Route } from '../http';
 import { lineOf, newCode, phoneOf } from '../input';
 import { allow } from '../limit';
 import { isOffered, itemById } from '../rules';
+import { bookingKey } from '../sign';
 import type { Booking } from '../store';
 import { bookings as list } from '../store';
 
@@ -45,7 +46,7 @@ export const bookingRoutes: Route[] = [
         await ctx.store.update('bookings', { code: booking.code }, { status: 'cancelled', seat: null });
         return fail(409, 'twice', 'This phone number already has a place at this time.');
       }
-      return ok({ booking: publicBooking(booking) }, 201);
+      return ok({ booking: publicBooking(booking), key: await bookingKey(ctx.secret, booking.code) }, 201);
     },
   },
 ];
