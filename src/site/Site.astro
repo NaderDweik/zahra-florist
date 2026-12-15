@@ -4,6 +4,8 @@ import { bouquetSvg, slotLabel, CARD_LIMIT } from './logic';
 import Logo from './Logo.astro';
 import Art from './Art.astro';
 import Photo from '../Photo.astro';
+import FlowerMeanings from '../features/flower-meanings/FlowerMeanings.astro';
+import { en as meanEn, ar as meanAr } from '../features/flower-meanings/strings';
 import { photosFor, type DemoPhoto } from '../photo';
 
 interface Props { lang: Lang }
@@ -38,6 +40,7 @@ const stemRows = stems.map((s) => ({
   incLabel: fill(t.build.inc, { name: nm(s.name) }),
   decLabel: fill(t.build.dec, { name: nm(s.name) }),
 }));
+const meanT = isAr ? meanAr : meanEn;
 const heroNote = isAr ? 'الباقة تُرسم حسب اختيارك' : 'The bouquet is drawn from your choices';
 ---
 
@@ -297,6 +300,8 @@ const heroNote = isAr ? 'الباقة تُرسم حسب اختيارك' : 'The b
           <p class="zf-hint zf-hint--save">{t.build.saved}</p>
         </aside>
       </div>
+
+      <FlowerMeanings lang={lang} />
     </section>
 
     <!-- ================= CART ================= -->
@@ -543,6 +548,7 @@ const heroNote = isAr ? 'الباقة تُرسم حسب اختيارك' : 'The b
         <h2 class="zf-foot__h">{t.footer.navTitle}</h2>
         <ul class="zf-foot__links">
           {navItems.map((i) => <li><a href={i.href}>{i.label}</a></li>)}
+          <li><a href="#/build">{meanT.footer}</a></li>
         </ul>
       </div>
       <div>
@@ -758,10 +764,10 @@ const heroNote = isAr ? 'الباقة تُرسم حسب اختيارك' : 'The b
       return stems.reduce((sum, s) => sum + (counts[s.id] ?? 0) * s.price, 0) + wrapById(wrapId).price;
     }
 
-    function stepStem(id: string, dir: 1 | -1) {
+    function stepStem(id: string, dir: 1 | -1): boolean {
       const n = draft.stems[id] ?? 0;
-      if (dir === 1 && (n >= MAX_PER_TYPE || totalStems() >= MAX_STEMS)) return;
-      if (dir === -1 && n <= 0) return;
+      if (dir === 1 && (n >= MAX_PER_TYPE || totalStems() >= MAX_STEMS)) return false;
+      if (dir === -1 && n <= 0) return false;
       draft.stems[id] = n + dir;
       if (draft.stems[id] === 0) delete draft.stems[id];
       saveDraft();
@@ -772,6 +778,7 @@ const heroNote = isAr ? 'الباقة تُرسم حسب اختيارك' : 'The b
         void wrapEl.offsetWidth;
         wrapEl.classList.add('is-bump');
       }
+      return true;
     }
 
     function addBouquet() {
@@ -1175,6 +1182,12 @@ const heroNote = isAr ? 'الباقة تُرسم حسب اختيارك' : 'The b
       renderStatus();
       renderCutoff();
     }, 60_000);
+    // Flower meanings (under the builder) add a stem here and read back whether it fitted.
+    root.addEventListener('zf-add-stem', (e) => {
+      const d = (e as CustomEvent<{ id: string; added: boolean }>).detail;
+      if (d && stems.some((st) => st.id === d.id)) d.added = stepStem(d.id, 1);
+    });
+
     window.addEventListener('hashchange', () => route(false));
     route(true);
   }

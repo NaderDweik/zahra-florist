@@ -1,0 +1,48 @@
+// Copy for the language of flowers section. The Arabic object has the same shape as the English one.
+export const en = {
+  kicker: 'Language of flowers',
+  title: 'What your flowers say',
+  lead: 'Every stem has an old meaning. Choose one to read what it says and which flowers it pairs well with, then add it to your bouquet.',
+  listLabel: 'Choose a flower',
+  meaning: 'Meaning',
+  pairs: 'Pairs well with',
+  add: 'Add to my bouquet',
+  added: '{name} added to your bouquet.',
+  notAdded: 'No more of this flower fits in the bouquet. Change the quantity in the builder.',
+  catWarning: 'Lilies are toxic to cats, even the pollen and the vase water. If you have a cat, choose another flower. If a cat eats any part, call a vet at once.',
+  note: 'Meanings are traditional and differ from one culture to another. If you want a particular meaning, write it on the card.',
+  footer: 'Language of flowers',
+  flowers: {
+    rose: 'Love and admiration',
+    peony: 'Romance and prosperity',
+    ranunculus: 'Charm and radiance',
+    tulip: 'Perfect love',
+    lily: 'Purity and renewal',
+    eucalyptus: 'Protection and calm',
+    gypsophila: 'Innocence and gentle love',
+  } as Record<string, string>,
+};
+
+export const ar: typeof en = {
+  kicker: 'لغة الزهور',
+  title: 'ماذا تقول زهورك',
+  lead: 'لكل زهرة معنى قديم. اختاري زهرة لتقرأي معناها والزهور التي تنسجم معها، ثم أضيفيها إلى باقتك.',
+  listLabel: 'اختاري زهرة',
+  meaning: 'المعنى',
+  pairs: 'تنسجم مع',
+  add: 'أضيفيها إلى باقتي',
+  added: 'تمت إضافة {name} إلى باقتك.',
+  notAdded: 'لا يتسع مزيد من هذه الزهرة في الباقة. عدّلي الكمية في المنشئ.',
+  catWarning: 'الزنبق سام للقطط، حتى غبار الطلع وماء المزهرية. إن كان في بيتك قط فاختاري زهرة أخرى، وإن أكل القط منه فاتصلي بالطبيب البيطري فوراً.',
+  note: 'المعاني تقليدية وتختلف من ثقافة إلى أخرى. إن أردتِ معنى بعينه، فاكتبيه على البطاقة.',
+  footer: 'لغة الزهور',
+  flowers: {
+    rose: 'الحب والإعجاب',
+    peony: 'الرومانسية والازدهار',
+    ranunculus: 'السحر والإشراق',
+    tulip: 'الحب الكامل',
+    lily: 'النقاء والتجدد',
+    eucalyptus: 'الحماية والطمأنينة',
+    gypsophila: 'البراءة والحب الهادئ',
+  } as Record<string, string>,
+};

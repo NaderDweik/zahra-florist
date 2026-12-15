@@ -1,0 +1,119 @@
+---
+// Language of flowers, shown under the bouquet builder. Pick a stem to read its meaning and pairings,
+// then add it to the builder through the zf-add-stem event that Site.astro listens for.
+import { stems, type Lang } from '../../site/content';
+import { pairingsFor, needsCatWarning } from './logic';
+import { en, ar } from './strings';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+const flowers = stems.map((st, i) => ({
+  id: st.id,
+  name: st.name[lang],
+  color: st.color,
+  meaning: s.flowers[st.id] ?? '',
+  pairs: pairingsFor(st.id).map((p) => p.name[lang]),
+  warn: needsCatWarning(st.id),
+  first: i === 0,
+}));
+---
+<section class="zf-wrap zf-mean" aria-labelledby="zf-h-mean" data-zf-mean>
+  <header class="zf-mean__head">
+    <p class="zf-kicker">{s.kicker}</p>
+    <h2 class="zf-h2 zf-h2--sm" id="zf-h-mean">{s.title}</h2>
+    <p class="zf-lead">{s.lead}</p>
+  </header>
+
+  <div class="zf-mean__grid">
+    <div>
+      <p class="zf-mean__label" id="zf-mean-list">{s.listLabel}</p>
+      <div class="zf-mean__list" role="group" aria-labelledby="zf-mean-list">
+        {flowers.map((f) => (
+          <button type="button" class="zf-mean__pick" aria-pressed={f.first ? 'true' : 'false'} data-zf-mean-pick={f.id}>
+            <span class="zf-mean__sw" style={`--c:${f.color}`} aria-hidden="true"></span>
+            <span>{f.name}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="zf-mean__panels">
+      {flowers.map((f) => (
+        <article class="zf-mean__card" data-zf-mean-panel={f.id} hidden={!f.first}>
+          <h3 class="zf-h3">{f.name}</h3>
+          <p class="zf-mean__k">{s.meaning}</p>
+          <p class="zf-mean__v">{f.meaning}</p>
+          <p class="zf-mean__k">{s.pairs}</p>
+          <ul class="zf-mean__tags">
+            {f.pairs.map((p) => <li>{p}</li>)}
+          </ul>
+          {f.warn && <p class="zf-mean__warn" role="note">{s.catWarning}</p>}
+          <button type="button" class="zf-btn zf-btn--plum zf-btn--sm" data-zf-mean-add={f.id}>{s.add}</button>
+        </article>
+      ))}
+      <p class="zf-mean__status" data-zf-mean-status aria-live="polite"></p>
+    </div>
+  </div>
+  <p class="zf-hint zf-mean__note">{s.note}</p>
+</section>
+
+<style is:global>
+  .zf-mean { margin-top: clamp(48px, 7vw, 88px); padding-top: clamp(36px, 5vw, 56px); border-top: 1px solid var(--zf-line); }
+  .zf-mean__head { margin-bottom: 28px; max-width: 680px; }
+  .zf-mean__grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: clamp(20px, 3vw, 36px); align-items: start; }
+  .zf .zf-mean__head > * + * { margin-top: 12px; }
+  .zf .zf-mean__status { margin-top: 12px; }
+  .zf .zf-mean__note { margin-top: 20px; }
+  .zf-mean__label { font-size: 14px; font-weight: 600; color: var(--zf-mute); margin-bottom: 10px; }
+  .zf-mean__list { display: grid; gap: 8px; }
+  .zf-mean__pick { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 16px; border-radius: 16px; border: 1px solid var(--zf-line); background: #fff; color: var(--zf-ink); font: inherit; font-size: 16px; text-align: start; cursor: pointer; transition: border-color 0.3s, background 0.3s, box-shadow 0.3s; }
+  .zf-mean__pick:hover { border-color: var(--zf-plum); }
+  .zf-mean__pick[aria-pressed='true'] { border-color: var(--zf-plum); background: var(--zf-blush-l); box-shadow: 0 0 0 1px var(--zf-plum); }
+  .zf-mean__pick:focus-visible { outline: 3px solid var(--zf-green); outline-offset: 3px; }
+  .zf-mean__sw { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(42, 26, 38, 0.14); }
+  .zf-mean__card { display: grid; gap: 12px; justify-items: start; background: #fff; border-radius: 22px; padding: clamp(20px, 3vw, 30px); box-shadow: 0 1px 0 var(--zf-line), 0 18px 40px -28px rgba(42, 26, 38, 0.35); }
+  .zf-mean__card:not([hidden]) { animation: zf-in 0.5s var(--zf-ease) both; }
+  .zf-mean__k { font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--zf-green); font-weight: 600; }
+  .zf[data-lang='ar'] .zf-mean__k { font-size: 15px; letter-spacing: 0; text-transform: none; }
+  .zf-mean__v { font-family: var(--zf-serif); font-size: 22px; line-height: 1.4; }
+  .zf-mean__tags { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; }
+  .zf-mean__tags li { padding: 6px 14px; border-radius: 999px; background: var(--zf-blush-l); font-size: 14px; }
+  .zf-mean__warn { width: 100%; font-size: 14px; padding: 10px 14px; border-radius: 12px; background: #fbeee0; color: #5c3210; }
+  .zf-mean__status { min-height: 1.5em; margin-top: 12px; font-size: 15px; color: var(--zf-green); }
+  .zf-mean__note { margin-top: 20px; max-width: 640px; }
+  @media (max-width: 900px) { .zf-mean__grid { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .zf-mean__card:not([hidden]) { animation: none; } }
+</style>
+
+<script>
+  import { fill } from '../../site/content';
+  import { en, ar } from './strings';
+
+  const section = document.querySelector<HTMLElement>('[data-zf-mean]');
+  if (section) {
+    const s = section.closest<HTMLElement>('[data-zf]')?.dataset.lang === 'ar' ? ar : en;
+    const status = section.querySelector<HTMLElement>('[data-zf-mean-status]');
+    const picks = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-zf-mean-pick]'));
+    const panels = Array.from(section.querySelectorAll<HTMLElement>('[data-zf-mean-panel]'));
+
+    picks.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.zfMeanPick;
+        picks.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        panels.forEach((p) => { p.hidden = p.dataset.zfMeanPanel !== id; });
+        if (status) status.textContent = '';
+      });
+    });
+
+    section.querySelectorAll<HTMLButtonElement>('[data-zf-mean-add]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const name = btn.closest('[data-zf-mean-panel]')?.querySelector('h3')?.textContent ?? '';
+        const detail = { id: btn.dataset.zfMeanAdd ?? '', added: false };
+        // Site.astro handles this on the page root and sets detail.added to whether the stem fitted.
+        section.dispatchEvent(new CustomEvent('zf-add-stem', { detail, bubbles: true }));
+        if (status) status.textContent = detail.added ? fill(s.added, { name }) : s.notAdded;
+      });
+    });
+  }
+</script>
