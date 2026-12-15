@@ -1,0 +1,28 @@
+export const en = {
+  title: 'Reports',
+  range: 'Period',
+  days: 'Last {n} days',
+  span: '{from} to {to}',
+  guests: 'Guests', filled: 'Places filled', missed: 'Did not come', income: 'Income from visits',
+  more: '{n} more than the period before', less: '{n} fewer than the period before', same: 'Same as the period before',
+  items: 'By session', weekdays: 'By weekday', times: 'By start time',
+  bar: '{guests} of {places} places, {p}%',
+  insight: 'Quietest start: {time}, with {p}% of places filled. A small offer there may help more than a new session.',
+  file: 'Download as a spreadsheet',
+  fileNote: 'The file holds names and phone numbers. Please keep it safe.',
+  empty: 'There were no sessions in this period.',
+};
+export const ar: typeof en = {
+  title: 'التقارير',
+  range: 'الفترة',
+  days: 'آخر {n} يوماً',
+  span: 'من {from} إلى {to}',
+  guests: 'الضيوف', filled: 'نسبة الإشغال', missed: 'لم يحضروا', income: 'الدخل من الزيارات',
+  more: 'أكثر من الفترة السابقة بـ {n}', less: 'أقل من الفترة السابقة بـ {n}', same: 'مثل الفترة السابقة',
+  items: 'بحسب الجلسة', weekdays: 'بحسب اليوم', times: 'بحسب الوقت',
+  bar: 'المحجوز {guests} من {places}، {p}%',
+  insight: 'أهدأ وقت: {time}، بنسبة إشغال {p}%. قد يفيد عرض صغير في هذا الوقت أكثر من جلسة جديدة.',
+  file: 'تنزيل كجدول بيانات',
+  fileNote: 'يحتوي الملف على أسماء وأرقام هواتف، فيُرجى حفظه في مكان آمن.',
+  empty: 'لا جلسات في هذه الفترة.',
+};

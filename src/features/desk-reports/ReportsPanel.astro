@@ -1,0 +1,41 @@
+---
+// How full the sessions are, when, and what they bring in.
+import type { Lang } from '../../types';
+import { RANGES } from '../../../api/src/routes/reports';
+import { fill } from '../sessions/format';
+import { en, ar } from './strings';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+// in Arabic, 7 counts differently from 14 and 28
+const label = (n: number) => (lang === 'ar' && n <= 10 ? `آخر ${n} أيام` : fill(s.days, { n }));
+---
+<section class="dk-panel" data-panel="reports" aria-labelledby="dr-h" data-lang={lang} data-copy={JSON.stringify(s)} hidden>
+  <h2 id="dr-h">{s.title}</h2>
+  <p class="kt-field dr-range"><label for="dr-days">{s.range}</label><select id="dr-days" data-dr-days>{RANGES.map((n) => <option value={n} selected={n === 28}>{label(n)}</option>)}</select></p>
+  <p class="kt-status" role="status" data-dr-status></p>
+  <dl class="dk-tiles" data-dr-tiles></dl>
+  <p class="dr-insight" data-dr-insight></p>
+  <div class="dr-charts" data-dr-charts></div>
+  <button class="zf-btn zf-btn--line" type="button" data-dr-file>{s.file}</button>
+  <p class="dr-note">{s.fileNote}</p>
+</section>
+<style is:global>
+  [data-dk] .dr-note { margin: 12px 0 0; }
+  .dr-range { max-width: 320px; }
+  [data-dk] .dr-insight { max-width: 65ch; margin: 20px 0; padding-inline-start: 14px; border-inline-start: 4px solid currentColor; line-height: 1.6; }
+  [data-dk] .dr-insight:empty { display: none; }
+  .dk-tiles dd small { display: block; font-size: 14px; font-weight: 400; line-height: 1.5; }
+  .dr-charts { display: grid; gap: 24px 36px; margin-bottom: 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+  .dr-bars { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+  .dr-bars li { display: grid; gap: 5px; line-height: 1.4; }
+  .dr-bars span { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
+  .dr-bars small { font-size: 14px; }
+  .dr-bars i { display: block; height: 12px; border-radius: 6px; background: color-mix(in srgb, currentColor 15%, transparent); overflow: hidden; }
+  .dr-bars i::after { content: ''; display: block; width: var(--p); height: 100%; background: currentColor; border-radius: 6px; }
+</style>
+<script>
+  import { init } from './reports-panel';
+  const panel = document.querySelector<HTMLElement>('[data-panel=reports]');
+  if (panel) init(panel);
+</script>
