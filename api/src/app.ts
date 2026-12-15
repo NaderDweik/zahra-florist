@@ -3,6 +3,7 @@ import { staffName } from './auth';
 import { fail, type Ctx, type Req, type Res, type Route } from './http';
 import { board } from './routes/board';
 import { bookingRoutes } from './routes/bookings';
+import { cards } from './routes/cards';
 import { manage } from './routes/manage';
 import { messages } from './routes/messages';
 import { sessions } from './routes/sessions';
@@ -17,6 +18,7 @@ export const routes: Route[] = [
   ...board,
   ...waiting,
   ...messages,
+  ...cards,
 ];
 
 export async function handle(req: Req, ctx: Ctx): Promise<Res> {
