@@ -26,6 +26,7 @@ export const tables = {
   waiting: { key: ['code'], unique: [['hold']], columns: ['code', 'item', 'day', 'time', 'status', 'name', 'phone', 'lang', 'created', 'hold'] },
   outbox: { key: ['booking', 'kind', 'day', 'time'], unique: [], columns: ['booking', 'kind', 'day', 'time', 'phone', 'lang', 'body', 'created', 'sent'] },
   cards: { key: ['phone'], unique: [], columns: ['phone', 'note', 'by_whom', 'at'] },
+  activity: { key: ['id'], unique: [], columns: ['id', 'day', 'at', 'who', 'what', 'about', 'detail'] },
 } satisfies Record<string, Table>;
 export type TableName = keyof typeof tables;
 

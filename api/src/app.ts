@@ -1,6 +1,8 @@
 // The whole API as one function: a request in, an answer out.
+import { record } from './activity';
 import { staffName } from './auth';
 import { fail, type Ctx, type Req, type Res, type Route } from './http';
+import { activity } from './routes/activity';
 import { board } from './routes/board';
 import { bookingRoutes } from './routes/bookings';
 import { cards } from './routes/cards';
@@ -19,6 +21,7 @@ export const routes: Route[] = [
   ...waiting,
   ...messages,
   ...cards,
+  ...activity,
 ];
 
 export async function handle(req: Req, ctx: Ctx): Promise<Res> {
@@ -29,5 +32,6 @@ export async function handle(req: Req, ctx: Ctx): Promise<Res> {
   const who = route.staff ? await staffName(ctx, req.token) : '';
   if (route.staff && !who) return fail(401, 'signin', 'Please sign in.');
   const res = await route.run({ ...req, staff: who }, ctx);
+  if (route.staff && route.method === 'POST' && res.status < 300) await record(ctx, { ...req, staff: who });
   return res;
 }

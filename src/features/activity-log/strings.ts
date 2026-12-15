@@ -1,0 +1,26 @@
+export const en = {
+  title: 'Activity',
+  lead: 'Every change made at this desk in the last 30 days, newest first. Nobody can edit it here.',
+  empty: 'Nothing has been changed yet.',
+  who: 'Filter by team member',
+  everyone: 'Everyone',
+  status: 'changed booking {about}: {from} to {to}',
+  note: 'updated the note of {about}',
+  prepare: 'prepared the reminders',
+  sent: 'marked the message for {about} as sent',
+  other: 'made a change: {what} {about}',
+  booked: 'booked', arrived: 'arrived', done: 'completed', noshow: 'did not come', cancelled: 'cancelled',
+};
+export const ar: typeof en = {
+  title: 'سجل النشاط',
+  lead: 'كل تغيير تم من هذا المكتب خلال آخر 30 يوماً، الأحدث أولاً. لا يمكن تعديله من هنا.',
+  empty: 'لم يتغيّر شيء بعد.',
+  who: 'تصفية بحسب عضو الفريق',
+  everyone: 'الجميع',
+  status: 'تغيير الحجز {about}: من {from} إلى {to}',
+  note: 'تحديث ملاحظة {about}',
+  prepare: 'تجهيز التذكيرات',
+  sent: 'تعليم رسالة {about} كمرسلة',
+  other: 'تغيير: {what} {about}',
+  booked: 'محجوز', arrived: 'وصل', done: 'مكتمل', noshow: 'لم يحضر', cancelled: 'ملغى',
+};

@@ -1,6 +1,7 @@
 ---
 // The staff desk: sign in, then one panel at a time.
 import type { Lang } from '../../types';
+import ActivityPanel from '../activity-log/ActivityPanel.astro';
 import GuestsPanel from '../guest-cards/GuestsPanel.astro';
 import MessagesPanel from '../message-outbox/MessagesPanel.astro';
 import WaitingPanel from '../waiting-list/WaitingPanel.astro';
@@ -38,6 +39,7 @@ const demo = !import.meta.env.PUBLIC_API_URL;
       <WaitingPanel lang={lang} />
       <MessagesPanel lang={lang} />
       <GuestsPanel lang={lang} />
+      <ActivityPanel lang={lang} />
       {/* more panels */}
     </div>
   </div>
