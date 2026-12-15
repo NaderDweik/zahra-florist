@@ -1,0 +1,26 @@
+export const en = {
+  title: 'Day board',
+  day: 'Day',
+  before: 'Day before',
+  after: 'Day after',
+  empty: 'Nobody is booked on this day.',
+  count: '{n} of {all} booked',
+  booked: 'Booked', arrived: 'Arrived', done: 'Completed', noshow: 'Did not come', cancelled: 'Cancelled',
+  toArrived: 'Arrived', toDone: 'Complete', toNoshow: 'Did not come', toCancelled: 'Cancel', toBooked: 'Undo', backArrived: 'Undo',
+  sure: 'Press again to cancel',
+  about: '{action}: {name}, {time}',
+  saved: '{name}: {status}',
+};
+export const ar: typeof en = {
+  title: 'لوحة اليوم',
+  day: 'اليوم',
+  before: 'اليوم السابق',
+  after: 'اليوم التالي',
+  empty: 'لا حجوزات في هذا اليوم.',
+  count: 'محجوز {n} من {all}',
+  booked: 'محجوز', arrived: 'وصل', done: 'مكتمل', noshow: 'لم يحضر', cancelled: 'ملغى',
+  toArrived: 'تسجيل الوصول', toDone: 'إتمام', toNoshow: 'لم يحضر', toCancelled: 'إلغاء', toBooked: 'تراجع', backArrived: 'تراجع',
+  sure: 'ضغطة أخرى للإلغاء',
+  about: '{action}: {name}، {time}',
+  saved: '{name}: {status}',
+};
