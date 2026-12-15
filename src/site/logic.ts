@@ -20,6 +20,24 @@ export const arrangementById = (id: string) => arrangements.find((a) => a.id ===
 
 export const stemCount = (counts: Counts) => Object.values(counts).reduce((n, v) => n + (v || 0), 0);
 
+/** Adds counts to a draft bouquet. Stops at the per-flower and total limits and ignores unknown stems. */
+export function addCounts(draft: Counts, add: Counts): { counts: Counts; added: number } {
+  const counts: Counts = { ...draft };
+  let total = stemCount(counts);
+  let added = 0;
+  for (const s of stems) {
+    const want = Math.max(0, Math.floor(Number(add[s.id]) || 0));
+    const have = counts[s.id] ?? 0;
+    const take = Math.min(want, MAX_PER_TYPE - have, MAX_STEMS - total);
+    if (take > 0) {
+      counts[s.id] = have + take;
+      total += take;
+      added += take;
+    }
+  }
+  return { counts, added };
+}
+
 export function bouquetPrice(counts: Counts, wrapId: string): number {
   const flowers = stems.reduce((sum, s) => sum + (counts[s.id] ?? 0) * s.price, 0);
   return Math.round((flowers + wrapById(wrapId).price) * 100) / 100;
