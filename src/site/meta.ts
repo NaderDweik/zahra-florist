@@ -29,6 +29,7 @@ export const meta: DemoMeta = {
       'Installable app that opens without a connection',
       'Privacy centre: see, export, restore or delete everything saved on the device',
       'Digital bouquet: send a bouquet by link, opened petal by petal with a note',
+      'Flower subscription: weekly or fortnightly flowers, skips, a pause and what is in season',
     ],
     ar: [
       'منشئ باقات مع معاينة حيّة متعددة الطبقات',
@@ -41,12 +42,13 @@ export const meta: DemoMeta = {
       'تطبيق قابل للتثبيت يفتح دون إنترنت',
       'مركز الخصوصية: عرض كل ما حُفظ على الجهاز أو تصديره أو استعادته أو حذفه',
       'باقة رقمية: ترسَل بالرابط وتتفتح بتلة بتلة مع رسالة',
+      'اشتراك زهور: كل أسبوع أو أسبوعين، مع تخطٍّ وإيقاف وما هو في موسمه',
     ],
   },
-  views: ['', 'shop', 'build', 'cart', 'checkout', 'order', 'wedding', 'comfort', 'offline', 'privacy', 'send', 'open'],
+  views: ['', 'shop', 'build', 'cart', 'checkout', 'order', 'wedding', 'comfort', 'offline', 'privacy', 'send', 'open', 'subscription'],
   pages: {
-    en: ['Home', 'Occasion shop', 'Bouquet builder', 'Cart', 'Checkout', 'Order', 'Wedding planner', 'Comfort settings', 'Offline app', 'Privacy centre', 'Send a bouquet', 'Open a bouquet'],
-    ar: ['الرئيسية', 'متجر المناسبات', 'منشئ الباقات', 'السلة', 'إتمام الطلب', 'الطلب', 'مخطط الأعراس', 'إعدادات الراحة', 'التطبيق دون إنترنت', 'مركز الخصوصية', 'أرسلي باقة', 'افتحي باقة'],
+    en: ['Home', 'Occasion shop', 'Bouquet builder', 'Cart', 'Checkout', 'Order', 'Wedding planner', 'Comfort settings', 'Offline app', 'Privacy centre', 'Send a bouquet', 'Open a bouquet', 'Flower subscription'],
+    ar: ['الرئيسية', 'متجر المناسبات', 'منشئ الباقات', 'السلة', 'إتمام الطلب', 'الطلب', 'مخطط الأعراس', 'إعدادات الراحة', 'التطبيق دون إنترنت', 'مركز الخصوصية', 'أرسلي باقة', 'افتحي باقة', 'اشتراك الزهور'],
   },
   palette: [
     { name: { en: 'Mulberry plum', ar: 'توت بري برقوقي' }, hex: '#6a2a57' },

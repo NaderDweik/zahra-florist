@@ -1,0 +1,335 @@
+---
+// Flower subscription (#/subscription): a bouquet on a weekly or fortnightly schedule, with skips, a pause and received marks.
+import type { Lang } from '../../types';
+import { en, ar } from './strings';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+---
+<section class="zf-view kt-view" data-view="subscription" aria-labelledby="kt-h-sub" hidden>
+  <div class="zf-wrap" data-sub data-lang={lang} data-copy={JSON.stringify(s)}>
+    <p class="zf-kicker">{s.kicker}</p>
+    <h1 class="zf-h1" id="kt-h-sub" tabindex="-1">{s.title}</h1>
+    <p class="kt-lead">{s.lead}</p>
+
+    <section class="kt-card zf-sub__setup" aria-labelledby="kt-h-sub-setup" data-sub-setup>
+      <h2 id="kt-h-sub-setup">{s.setup.title}</h2>
+      <div class="zf-sub__pair">
+        <fieldset class="zf-sub__every">
+          <legend>{s.setup.every}</legend>
+          <label class="kt-choice"><input type="radio" name="zf-sub-every" value="7" checked data-sub-every /> {s.setup.weekly}</label>
+          <label class="kt-choice"><input type="radio" name="zf-sub-every" value="14" data-sub-every /> {s.setup.fortnightly}</label>
+        </fieldset>
+        <div>
+          <label class="kt-field">
+            <span>{s.setup.start}</span>
+            <input type="date" data-sub-start aria-describedby="kt-sub-start-hint" />
+          </label>
+          <p class="zf-hint" id="kt-sub-start-hint">{s.setup.startHint}</p>
+        </div>
+      </div>
+      <div class="zf-sub__draft">
+        <h3>{s.setup.bouquet}</h3>
+        <p data-sub-draft></p>
+        <a class="zf-btn zf-btn--line zf-btn--sm" href="#/build" data-sub-build hidden>{s.setup.build}</a>
+      </div>
+      <p class="kt-status" data-sub-setup-err aria-live="polite"></p>
+      <button class="zf-btn zf-btn--plum" type="button" data-sub-create>{s.setup.create}</button>
+    </section>
+
+    <div data-sub-active hidden>
+      <div class="kt-grid">
+        <section class="kt-card" aria-labelledby="kt-h-sub-summary">
+          <h2 id="kt-h-sub-summary">{s.active.summary}</h2>
+          <p class="zf-sub__rhythm" data-sub-rhythm></p>
+          <p data-sub-lines></p>
+          <p data-sub-wrap></p>
+          <p class="zf-sub__status" data-sub-status-line></p>
+          <button class="zf-btn zf-btn--line zf-btn--sm" type="button" data-sub-stop>{s.active.stop}</button>
+        </section>
+        <section class="kt-card" aria-labelledby="kt-h-sub-pause">
+          <h2 id="kt-h-sub-pause">{s.active.pauseTitle}</h2>
+          <label class="kt-field">
+            <span>{s.active.pauseLabel}</span>
+            <input type="date" data-sub-pause-date aria-describedby="kt-sub-pause-hint" />
+          </label>
+          <p class="zf-hint" id="kt-sub-pause-hint">{s.active.pauseHint}</p>
+          <div class="kt-row">
+            <button class="zf-btn zf-btn--plum" type="button" data-sub-pause>{s.active.pause}</button>
+            <button class="zf-btn zf-btn--line" type="button" data-sub-resume hidden>{s.active.resume}</button>
+          </div>
+        </section>
+      </div>
+
+      <section class="kt-card zf-sub__card" aria-labelledby="kt-h-sub-up">
+        <h2 id="kt-h-sub-up">{s.active.upcoming}</h2>
+        <ol class="zf-sub__line" data-sub-line></ol>
+      </section>
+
+      <section class="kt-card" aria-labelledby="kt-h-sub-recent">
+        <h2 id="kt-h-sub-recent">{s.active.recent}</h2>
+        <p>{s.active.recentHint}</p>
+        <ul class="kt-list" data-sub-recent></ul>
+      </section>
+      <p class="kt-status" data-sub-msg aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { en, ar } from './strings';
+  import {
+    readSubscription, startSubscription, toggleSkip, toggleReceived, pause, resume, upcoming, recent, stateOf, isPaused,
+    frequencyOf, seasonFor, STORE, START_AHEAD, PAUSE_MAX, type Subscription,
+  } from './logic';
+  import { readDraft, lines as bouquetLines, STORE as BOUQUET_STORE } from '../digital-bouquet/logic';
+  import { stemCount, isoDay } from '../../site/logic';
+  import { stems, wraps, fill, type Lang } from '../../site/content';
+  import { dayDate } from '../../site/dates';
+
+  type Copy = typeof en;
+  const store = {
+    get(key: string): string | null { try { return localStorage.getItem(key); } catch { return null; } },
+    set(key: string, value: string) { try { localStorage.setItem(key, value); } catch { /* storage off */ } },
+    del(key: string) { try { localStorage.removeItem(key); } catch { /* storage off */ } },
+  };
+  const root = document.querySelector<HTMLElement>('[data-sub]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const t = (JSON.parse(root.dataset.copy ?? 'null') as Copy | null) ?? en;
+    const lang: Lang = root.dataset.lang === 'ar' ? 'ar' : 'en';
+    const loc = lang === 'ar' ? 'ar-u-nu-latn' : 'en-GB';
+    const q = <E extends HTMLElement>(sel: string) => root.querySelector<E>(sel) as E;
+    const qa = <E extends HTMLElement>(sel: string) => Array.from(root.querySelectorAll<E>(sel));
+    const setup = q<HTMLElement>('[data-sub-setup]');
+    const active = q<HTMLElement>('[data-sub-active]');
+    const start = q<HTMLInputElement>('[data-sub-start]');
+    const draftOut = q<HTMLParagraphElement>('[data-sub-draft]');
+    const buildLink = q<HTMLAnchorElement>('[data-sub-build]');
+    const setupErr = q<HTMLParagraphElement>('[data-sub-setup-err]');
+    const create = q<HTMLButtonElement>('[data-sub-create]');
+    const msg = q<HTMLParagraphElement>('[data-sub-msg]');
+    const pauseDate = q<HTMLInputElement>('[data-sub-pause-date]');
+    const pauseBtn = q<HTMLButtonElement>('[data-sub-pause]');
+    const resumeBtn = q<HTMLButtonElement>('[data-sub-resume]');
+    const line = q<HTMLOListElement>('[data-sub-line]');
+    const recentList = q<HTMLUListElement>('[data-sub-recent]');
+
+    const say = (el: HTMLElement, text: string) => { el.textContent = text; };
+    const day = (iso: string) => {
+      const d = dayDate(iso);
+      return d ? new Intl.DateTimeFormat(loc, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(d) : iso;
+    };
+    const fromStore = (): Subscription | null => readSubscription(store.get(STORE));
+    const save = (sub: Subscription) => store.set(STORE, JSON.stringify(sub));
+    const now = () => new Date();
+    const errText = (why: string) => (t.err as Record<string, string>)[why] ?? t.err.date;
+
+    // Earliest and latest dates the setup and pause inputs accept, set from the clock each time the page shows.
+    function bounds() {
+      const n = now();
+      const min = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1);
+      const maxStart = new Date(n.getFullYear(), n.getMonth(), n.getDate() + START_AHEAD);
+      const maxPause = new Date(n.getFullYear(), n.getMonth(), n.getDate() + PAUSE_MAX);
+      start.min = isoDay(min);
+      start.max = isoDay(maxStart);
+      pauseDate.min = isoDay(min);
+      pauseDate.max = isoDay(maxPause);
+    }
+
+    function renderSetup() {
+      const d = readDraft(store.get(BOUQUET_STORE.draft));
+      const total = stemCount(d.stems);
+      const has = total >= 3;
+      draftOut.textContent = has
+        ? `${total} · ${bouquetLines(d.stems, lang).map((l) => `${l.n} ${l.name}`).join(', ')} · ${wraps.find((w) => w.id === d.wrap)?.name[lang] ?? ''}`
+        : t.setup.noBouquet;
+      buildLink.hidden = has;
+      create.disabled = !has;
+    }
+
+    function renderActive(sub: Subscription) {
+      const n = now();
+      const paused = isPaused(sub, n);
+      const freq = frequencyOf(sub) === 'weekly' ? t.active.weekly : t.active.fortnightly;
+      q<HTMLElement>('[data-sub-rhythm]').textContent = freq;
+      q<HTMLElement>('[data-sub-lines]').textContent = fill(t.active.bouquetIn, {
+        lines: bouquetLines(sub.stems, lang).map((l) => `${l.n} ${l.name}`).join(', '),
+      });
+      q<HTMLElement>('[data-sub-wrap]').textContent = fill(t.active.wrap, { name: wraps.find((w) => w.id === sub.wrap)?.name[lang] ?? '' });
+      q<HTMLElement>('[data-sub-status-line]').textContent = paused
+        ? fill(t.active.pausedUntil, { date: day(sub.pauseUntil as string) })
+        : t.active.status;
+      pauseBtn.hidden = paused;
+      resumeBtn.hidden = !paused;
+      pauseDate.disabled = paused;
+      pauseDate.value = '';
+
+      const dominant = stems
+        .filter((st) => (sub.stems[st.id] ?? 0) > 0)
+        .sort((a, b) => (sub.stems[b.id] ?? 0) - (sub.stems[a.id] ?? 0))[0];
+      const colour = dominant?.color ?? '#6a2a57';
+
+      line.innerHTML = '';
+      for (const iso of upcoming(sub, n)) {
+        const state = stateOf(sub, iso, n);
+        const season = seasonFor(sub, iso, lang);
+        const li = document.createElement('li');
+        li.className = `zf-sub__item zf-sub__item--${state}`;
+        const disc = document.createElement('span');
+        disc.className = 'zf-sub__disc';
+        disc.style.setProperty('--c', colour);
+        disc.setAttribute('aria-hidden', 'true');
+        const body = document.createElement('div');
+        body.className = 'zf-sub__body';
+        const head = document.createElement('p');
+        head.className = 'zf-sub__date';
+        const strong = document.createElement('strong');
+        strong.textContent = day(iso);
+        const tag = document.createElement('span');
+        tag.className = 'zf-sub__state';
+        tag.textContent = t.active.states[state];
+        head.append(strong, ' ', tag);
+        const seasonP = document.createElement('p');
+        seasonP.className = 'zf-sub__season';
+        seasonP.textContent = [
+          season.inSeason.length ? fill(t.active.inSeason, { list: season.inSeason.join(', ') }) : '',
+          season.outOfSeason.length ? fill(t.active.notInSeason, { list: season.outOfSeason.join(', ') }) : '',
+        ].filter(Boolean).join(' · ');
+        body.append(head, seasonP);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'zf-btn zf-btn--line zf-btn--sm';
+        btn.dataset.day = iso;
+        btn.dataset.act = 'skip';
+        const skipped = sub.skips.includes(iso);
+        btn.textContent = skipped ? t.active.unskip : t.active.skip;
+        // a delivery can be skipped only ahead of time and outside a pause; a skip can always be undone
+        btn.disabled = !skipped && (state === 'paused' || iso <= isoDay(n));
+        li.append(disc, body, btn);
+        line.appendChild(li);
+      }
+
+      recentList.innerHTML = '';
+      for (const iso of recent(sub, n)) {
+        const li = document.createElement('li');
+        const label = document.createElement('label');
+        label.className = 'kt-choice';
+        const box = document.createElement('input');
+        box.type = 'checkbox';
+        box.checked = sub.received.includes(iso);
+        box.dataset.day = iso;
+        box.dataset.act = 'received';
+        const text = document.createElement('span');
+        text.textContent = `${day(iso)} · ${t.active.received}`;
+        label.append(box, text);
+        li.appendChild(label);
+        recentList.appendChild(li);
+      }
+    }
+
+    function show() {
+      if (!window.location.hash.startsWith('#/subscription')) return;
+      bounds();
+      const sub = fromStore();
+      setup.hidden = sub !== null;
+      active.hidden = sub === null;
+      if (sub) renderActive(sub); else renderSetup();
+    }
+
+    create.addEventListener('click', () => {
+      const d = readDraft(store.get(BOUQUET_STORE.draft));
+      const every = qa<HTMLInputElement>('[data-sub-every]').find((r) => r.checked)?.value === '14' ? 14 : 7;
+      const res = startSubscription({ every, start: start.value, bouquet: d }, now());
+      if (!res.ok) { say(setupErr, errText(res.why)); return; }
+      save(res.value);
+      say(setupErr, '');
+      say(msg, fill(t.setup.created, { date: day(res.value.start) }));
+      show();
+    });
+
+    // one delegated handler for skip and received controls
+    active.addEventListener('click', (e) => {
+      const el = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-act="skip"]');
+      if (!el || el.disabled) return;
+      const sub = fromStore();
+      if (!sub) return;
+      const iso = el.dataset.day ?? '';
+      const next = toggleSkip(sub, iso, now());
+      if (!next) { say(msg, t.err.blocked); return; }
+      save(next);
+      say(msg, sub.skips.includes(iso) ? fill(t.active.unskipped, { date: day(iso) }) : fill(t.active.skipped, { date: day(iso) }));
+      show();
+    });
+
+    recentList.addEventListener('change', (e) => {
+      const box = e.target as HTMLInputElement;
+      if (box.dataset.act !== 'received') return;
+      const sub = fromStore();
+      if (!sub) return;
+      const next = toggleReceived(sub, box.dataset.day ?? '', now());
+      if (!next) { box.checked = !box.checked; say(msg, t.err.blocked); return; }
+      save(next);
+      say(msg, '');
+      show();
+    });
+
+    pauseBtn.addEventListener('click', () => {
+      const sub = fromStore();
+      if (!sub) return;
+      const res = pause(sub, pauseDate.value, now());
+      if (!res.ok) { say(msg, errText(res.why === 'early' ? 'pauseEarly' : res.why === 'late' ? 'pauseLate' : 'date')); return; }
+      save(res.value);
+      say(msg, fill(t.active.paused, { date: day(pauseDate.value) }));
+      show();
+    });
+
+    resumeBtn.addEventListener('click', () => {
+      const sub = fromStore();
+      if (!sub) return;
+      save(resume(sub));
+      say(msg, t.active.resumed);
+      show();
+    });
+
+    q<HTMLButtonElement>('[data-sub-stop]').addEventListener('click', () => {
+      if (!window.confirm(t.active.stopConfirm)) return;
+      store.del(STORE);
+      say(msg, t.active.stopped);
+      show();
+    });
+
+    window.addEventListener('hashchange', show);
+    show();
+  }
+</script>
+
+<style is:global>
+  .zf-sub__pair { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); align-items: start; }
+  .zf-sub__every { border: 0; margin: 0 0 14px; padding: 0; min-width: 0; }
+  .zf-sub__every legend { font-weight: 600; margin-bottom: 6px; padding: 0; }
+  .zf-sub__draft { margin: 8px 0 16px; padding: 14px 16px; border-radius: 12px; border: 1px dashed color-mix(in srgb, currentColor 30%, transparent); }
+  .zf-sub__draft h3 { margin: 0 0 6px; font-size: 1rem; }
+  .zf-sub__draft p { margin: 0 0 10px; line-height: 1.6; }
+  .zf-view .zf-sub__rhythm { font-weight: 700; font-size: 1.1rem; margin-bottom: 8px; }
+  .zf-sub__status { font-weight: 600; margin: 10px 0 14px; }
+  .zf-sub__card { margin-top: 18px; }
+  .zf-sub__line { list-style: none; margin: 0; padding: 0; position: relative; }
+  .zf-sub__line::before { content: ""; position: absolute; top: 14px; bottom: 14px; inset-inline-start: 13px; width: 2px; background: color-mix(in srgb, currentColor 22%, transparent); }
+  .zf-sub__item { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 6px 14px; align-items: start; padding: 10px 0; }
+  .zf-sub__disc { position: relative; width: 28px; height: 28px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 4px var(--zf-card, transparent); margin-top: 2px; }
+  .zf-sub__item--skipped .zf-sub__disc { background: transparent; border: 2px dashed var(--c); box-shadow: 0 0 0 4px var(--zf-card, transparent); }
+  .zf-sub__item--paused .zf-sub__disc { opacity: 0.45; }
+  .zf-sub__item--received .zf-sub__disc::after { content: "✓"; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-weight: 700; }
+  .zf-sub__body { min-width: 0; }
+  .zf-sub__date { margin: 0 0 4px; line-height: 1.4; overflow-wrap: anywhere; }
+  .zf-sub__state { font-size: 13px; padding: 2px 8px; border-radius: 999px; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
+  .zf-sub__season { margin: 0; font-size: 14px; line-height: 1.5; opacity: 0.85; }
+  .zf-sub__item .zf-btn { align-self: center; }
+  .zf-view .zf-sub__item .zf-btn:disabled { opacity: 0.45; }
+  @media (max-width: 480px) {
+    .zf-sub__item { grid-template-columns: 28px minmax(0, 1fr); }
+    .zf-sub__item .zf-btn { grid-column: 2; justify-self: start; }
+  }
+</style>
