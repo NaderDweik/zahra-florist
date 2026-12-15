@@ -2,6 +2,8 @@
 import PrivacyCentre from '../features/privacy-centre/PrivacyCentre.astro';
 import DigitalBouquet from '../features/digital-bouquet/DigitalBouquet.astro';
 import { en as dbEn, ar as dbAr } from '../features/digital-bouquet/strings';
+import FlowerSubscription from '../features/flower-subscription/FlowerSubscription.astro';
+import { en as subEn, ar as subAr } from '../features/flower-subscription/strings';
 import OfflineApp from '../features/offline-app/OfflineApp.astro';
 import SiteTools from '../features/site-tools/SiteTools.astro';
 import ComfortSettings from '../features/comfort-settings/ComfortSettings.astro';
@@ -343,6 +345,7 @@ const heroNote = isAr ? 'الباقة تُرسم حسب اختيارك' : 'The b
           <div class="zf-bq__btns">
             <button type="button" class="zf-btn zf-btn--plum" data-zf-bq-add disabled>{t.build.addCart}</button>
             <a class="zf-btn zf-btn--line zf-btn--sm" href="#/send">{(isAr ? dbAr : dbEn).send.builderLink}</a>
+            <a class="zf-btn zf-btn--line zf-btn--sm" href="#/subscription">{(isAr ? subAr : subEn).setup.builderLink}</a>
             <button type="button" class="zf-btn zf-btn--line zf-btn--sm" data-zf-bq-reset>{t.build.reset}</button>
           </div>
           <p class="zf-hint zf-hint--save">{t.build.saved}</p>
@@ -572,6 +575,7 @@ const heroNote = isAr ? 'الباقة تُرسم حسب اختيارك' : 'The b
     <OfflineApp lang={lang} />
     <PrivacyCentre lang={lang} />
     <DigitalBouquet lang={lang} />
+    <FlowerSubscription lang={lang} />
     <section class="zf-view zf-missing" data-view="missing" aria-labelledby="zf-h-missing" hidden>
       <div class="zf-wrap zf-missing__card">
         <p class="zf-kicker">{t.missing.kicker}</p>
