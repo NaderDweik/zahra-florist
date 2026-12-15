@@ -1,0 +1,41 @@
+---
+// The short form beside the chosen time, and the booking code once it is done.
+import type { Lang } from '../../types';
+import { en, ar } from './strings';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+---
+<div data-bk data-lang={lang} data-copy={JSON.stringify(s)}>
+  <p data-bk-pick>{s.pick}</p>
+  <form data-bk-form novalidate hidden>
+    <p class="kt-field"><label for="bk-name">{s.name}</label><input id="bk-name" name="name" autocomplete="name" maxlength="60" required /></p>
+    <p class="kt-field"><label for="bk-phone">{s.phone}</label><input id="bk-phone" name="phone" type="tel" dir="ltr" autocomplete="tel" maxlength="24" required aria-describedby="bk-hint" /><small id="bk-hint">{s.phoneHint}</small></p>
+    <p class="kt-field"><label for="bk-note">{s.note}</label><input id="bk-note" name="note" maxlength="200" /></p>
+    <p class="bk-error" role="alert" id="bk-error" data-bk-error></p>
+    <button class="zf-btn zf-btn--plum" type="submit" data-bk-send>{s.send}</button>
+  </form>
+  <div data-bk-done hidden>
+    <h3 tabindex="-1" data-bk-title>{s.doneTitle}</h3>
+    <p data-bk-what></p>
+    <p>{s.code}: <strong class="bk-code" dir="ltr" data-bk-code></strong></p>
+    <p data-bk-keep></p>
+    <div class="kt-row" data-bk-links>
+      <button class="zf-btn zf-btn--line" type="button" data-bk-again>{s.again}</button>
+    </div>
+  </div>
+</div>
+<style is:global>
+  .bk-error { font-weight: 700; }
+  .kt-card:has([data-bk-done]:not([hidden])) > p { display: none; }
+  .bk-error:empty { display: none; }
+  .bk-code { display: inline-block; padding: 4px 12px; border: 2px dashed currentColor; border-radius: 8px; font-size: 1.35rem; letter-spacing: .08em; }
+  [data-bk] .kt-field small { display: block; margin-top: 4px; font-size: 14px; }
+  [data-bk] .kt-field input { width: 100%; box-sizing: border-box; }
+</style>
+<script>
+  import { init } from './book-form';
+  const box = document.querySelector<HTMLElement>('[data-bk]');
+  const page = box?.closest<HTMLElement>('[data-ses]');
+  if (box && page) init(box, page);
+</script>
