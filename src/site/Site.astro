@@ -1,4 +1,5 @@
 ---
+import Sessions from '../features/sessions/Sessions.astro';
 import PrivacyCentre from '../features/privacy-centre/PrivacyCentre.astro';
 import DigitalBouquet from '../features/digital-bouquet/DigitalBouquet.astro';
 import { en as dbEn, ar as dbAr } from '../features/digital-bouquet/strings';
@@ -580,6 +581,7 @@ const heroNote = isAr ? 'الباقة تُرسم حسب اختيارك' : 'The b
     <DigitalBouquet lang={lang} />
     <FlowerSubscription lang={lang} />
     <YearInBloom lang={lang} />
+    <Sessions lang={lang} />
     <section class="zf-view zf-missing" data-view="missing" aria-labelledby="zf-h-missing" hidden>
       <div class="zf-wrap zf-missing__card">
         <p class="zf-kicker">{t.missing.kicker}</p>
