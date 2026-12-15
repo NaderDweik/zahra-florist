@@ -1,0 +1,46 @@
+// Copy for the bouquet care timer. The Arabic object has the same shape as the English one.
+export const en = {
+  kicker: 'Bouquet care',
+  title: 'Care timer',
+  intro: 'Follow this plan from the day your bouquet arrives. Flowers last longest in clean water, in cool air and out of direct sun.',
+  before: 'Your bouquet arrives on {date}. The timer starts that day.',
+  today: 'Today is day {n}.',
+  ends: 'The usual vase life ends around day {high}.',
+  over: 'The usual vase life has passed. Enjoy the last days and take a photo to remember the bouquet.',
+  range: 'Expected vase life: {low} to {high} {unit}, depending on the flowers and your home.',
+  units: { few: 'days', many: 'days' },
+  planTitle: 'Day by day',
+  dayLabel: 'Day {n}',
+  now: 'Today',
+  tasks: {
+    setup: 'Set up. Use a clean vase with lukewarm water, cut 2 to 3 cm off the stems at an angle, and remove any leaves below the water line. Keep it away from direct sun, heaters and fruit bowls.',
+    water: 'Change the water, trim 1 cm off the stems and rinse the vase.',
+    top: 'Top up the water so the stems stay covered.',
+    check: 'Look for faded or drooping flowers and remove them.',
+  },
+  catNote: 'Lilies are toxic to cats, even the pollen and the vase water. If you have a cat, choose another flower. If a cat eats any part, call a vet at once.',
+  footer: 'Bouquet care',
+};
+
+export const ar: typeof en = {
+  kicker: 'العناية بالباقة',
+  title: 'مؤقت العناية',
+  intro: 'اتبعي هذه الخطة من يوم وصول باقتك. تبقى الزهور أطول في ماء نظيف وهواء بارد، وبعيداً عن الشمس المباشرة.',
+  before: 'تصل باقتك يوم {date}. يبدأ المؤقت في ذلك اليوم.',
+  today: 'نحن في اليوم {n}.',
+  ends: 'ينتهي عمر الباقة المعتاد نحو اليوم {high}.',
+  over: 'انتهى عمر الباقة المعتاد. استمتعي بأيامها الأخيرة والتقطي لها صورة تذكّرك بها.',
+  range: 'العمر المتوقع للباقة: من {low} إلى {high} {unit}، حسب الزهور وظروف بيتك.',
+  units: { few: 'أيام', many: 'يوماً' },
+  planTitle: 'يوماً بيوم',
+  dayLabel: 'اليوم {n}',
+  now: 'اليوم',
+  tasks: {
+    setup: 'ابدئي بالتجهيز: مزهرية نظيفة بماء فاتر، وقصّي 2 إلى 3 سم من السيقان بزاوية، وأزيلي الأوراق التي تقع تحت سطح الماء. أبعديها عن الشمس المباشرة والمدافئ وأوعية الفاكهة.',
+    water: 'غيّري الماء، وقصّي نحو سنتيمتر من السيقان، واغسلي المزهرية.',
+    top: 'أضيفي ماءً حتى تبقى السيقان مغمورة.',
+    check: 'انظري إلى الزهور الذابلة أو المتدلية وأزيليها.',
+  },
+  catNote: 'الزنبق سام للقطط، حتى غبار الطلع وماء المزهرية. إن كان في بيتك قط فاختاري زهرة أخرى، وإن أكل القط منه فاتصلي بالطبيب البيطري فوراً.',
+  footer: 'العناية بالباقة',
+};
