@@ -37,6 +37,10 @@ export function sqlStore(db: Database): Store {
       const sql = `INSERT INTO ${table} (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')}) ON CONFLICT DO NOTHING`;
       return (await db.prepare(sql).bind(...cols.map((c) => row[c])).run()).meta.changes > 0;
     },
+    async remove(table, where) {
+      const c = clause(table, where);
+      return (await db.prepare(`DELETE FROM ${table}${c.sql}`).bind(...c.values).run()).meta.changes;
+    },
     async update(table, where, set) {
       const cols = names(table, set);
       const c = clause(table, where);

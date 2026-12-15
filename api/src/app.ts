@@ -4,6 +4,7 @@ import { fail, type Ctx, type Req, type Res, type Route } from './http';
 import { board } from './routes/board';
 import { bookingRoutes } from './routes/bookings';
 import { manage } from './routes/manage';
+import { messages } from './routes/messages';
 import { sessions } from './routes/sessions';
 import { staff } from './routes/staff';
 import { waiting } from './routes/waiting';
@@ -15,6 +16,7 @@ export const routes: Route[] = [
   ...staff,
   ...board,
   ...waiting,
+  ...messages,
 ];
 
 export async function handle(req: Req, ctx: Ctx): Promise<Res> {

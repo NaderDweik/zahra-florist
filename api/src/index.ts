@@ -1,6 +1,8 @@
 // Cloudflare Worker around the API: origins, JSON, and errors that never show what went wrong inside.
 import { handle } from './app';
 import { fail, type Ctx, type Res } from './http';
+import { prepareReminders } from './messages';
+import { addDays, localNow } from './rules';
 import { sqlStore, type Database } from './sql-store';
 
 export interface Env {
@@ -16,6 +18,14 @@ const MAX_BODY = 10_000;
 export const context = (env: Env): Ctx => ({ store: sqlStore(env.DB), secret: env.SECRET ?? '', staffHash: env.STAFF_HASH ?? '', now: new Date() });
 
 export default {
+  /** Runs on the timer in wrangler.jsonc. */
+  async scheduled(_event: unknown, env: Env): Promise<void> {
+    const ctx = context(env);
+    await prepareReminders(ctx);
+    await ctx.store.remove('attempts', { at: ['', new Date(ctx.now.getTime() - 2 * 864e5).toISOString()] });
+    // names and numbers are not kept for ever
+    await ctx.store.remove('outbox', { day: ['', addDays(localNow(ctx.now).day, -7)] });
+  },
   async fetch(request: Request, env: Env): Promise<Response> {
     const origin = request.headers.get('origin') ?? '';
     const allowed = (env.ORIGINS ?? '').split(',').map((o) => o.trim()).filter(Boolean).includes(origin);
