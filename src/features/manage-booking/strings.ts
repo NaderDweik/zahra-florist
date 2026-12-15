@@ -26,6 +26,9 @@ export const en = {
   linkDone: 'Link copied. Anyone who has it can change this booking.',
   linkDemo: 'In this demo the link only works in this browser.',
   noTimes: 'No other times are open now.',
+  waiting: 'Waiting, number {n} in line',
+  leave: 'Leave the waiting list',
+  left: 'You are no longer on the waiting list.',
 };
 export const ar: typeof en = {
   kicker: 'الحجز',
@@ -55,4 +58,7 @@ export const ar: typeof en = {
   linkDone: 'نُسخ الرابط. يمكن لمن يملكه تعديل هذا الحجز.',
   linkDemo: 'في هذه النسخة التجريبية يعمل الرابط في هذا المتصفح فقط.',
   noTimes: 'لا توجد أوقات أخرى متاحة الآن.',
+  waiting: 'في الانتظار، الترتيب {n}',
+  leave: 'مغادرة قائمة الانتظار',
+  left: 'تمت إزالة الاسم من قائمة الانتظار.',
 };

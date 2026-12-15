@@ -1,0 +1,32 @@
+---
+// Who is waiting for a full time, in order.
+import type { Lang } from '../../types';
+import { en, ar } from './strings';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+---
+<section class="dk-panel" data-panel="waiting" aria-labelledby="wl-h" data-lang={lang} data-copy={JSON.stringify(s)} hidden>
+  <h2 id="wl-h">{s.title}</h2>
+  <p>{s.lead}</p>
+  <div data-wl-list aria-live="polite"></div>
+</section>
+<script>
+  import type { Lang } from '../../types';
+  import type { Waiting } from '../../../api/src/waiting';
+  import { itemById } from '../../../api/src/rules';
+  import { h } from '../sessions/dom';
+  import { errorText } from '../sessions/errors';
+  import { dayLong, isolate } from '../sessions/format';
+  import { table } from '../staff-desk/desk-page';
+  import { SHOW, staffApi } from '../staff-desk/session';
+  import type { en } from './strings';
+  const panel = document.querySelector<HTMLElement>('[data-panel=waiting]');
+  panel?.addEventListener(SHOW, async () => {
+    const lang = panel.dataset.lang as Lang;
+    const s = JSON.parse(panel.dataset.copy ?? '{}') as typeof en;
+    const r = await staffApi<{ waiting: Waiting[] }>('GET', '/staff/waiting');
+    panel.querySelector('[data-wl-list]')!.replaceChildren(!r.ok ? h('p', {}, errorText(r.code, lang)) : !r.data.waiting.length ? h('p', {}, s.empty)
+      : table(s.title, [s.when, s.what, s.who, s.phone], r.data.waiting.map((w) => [`${dayLong(w.day, lang)} ${isolate(w.time)}`, itemById(w.item)?.name[lang] ?? w.item, w.name, isolate(w.phone)])));
+  });
+</script>

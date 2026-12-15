@@ -21,6 +21,7 @@ export const tables = {
     columns: ['code', 'item', 'day', 'time', 'seat', 'status', 'name', 'phone', 'lang', 'fils', 'note', 'created'],
   },
   attempts: { key: ['bucket', 'n'], unique: [], columns: ['bucket', 'n', 'at'] },
+  waiting: { key: ['code'], unique: [['hold']], columns: ['code', 'item', 'day', 'time', 'status', 'name', 'phone', 'lang', 'created', 'hold'] },
 } satisfies Record<string, Table>;
 export type TableName = keyof typeof tables;
 

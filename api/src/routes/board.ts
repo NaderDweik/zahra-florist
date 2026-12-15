@@ -2,6 +2,7 @@ import { fail, ok, text, type Route } from '../http';
 import { codeOf } from '../input';
 import { hoursUntil, isDay, itemById, localNow } from '../rules';
 import { bookings, type Booking, type Status } from '../store';
+import { fillFromLine } from '../waiting';
 
 /** Where a booking can go from each state. Every step can be taken back, apart from cancelling. */
 export const steps: Record<Status, Status[]> = {
@@ -31,7 +32,8 @@ export const board: Route[] = [
     method: 'POST',
     path: '/staff/status',
     staff: true,
-    run: async ({ body }, { store, now }) => {
+    run: async ({ body }, ctx) => {
+      const { store, now } = ctx;
       const code = codeOf(text(body.code));
       const from = text(body.from) as Status;
       const to = text(body.to) as Status;
@@ -42,6 +44,7 @@ export const board: Route[] = [
       // only when it still is what this person sees, so two people never overwrite each other
       const n = await store.update('bookings', { code, status: from }, to === 'cancelled' ? { status: to, seat: null } : { status: to });
       if (!n) return fail(409, 'changed', 'Someone else changed this booking.');
+      if (to === 'cancelled') await fillFromLine(ctx, b);
       return ok({ booking: (await bookings(store, { code }))[0] });
     },
   },

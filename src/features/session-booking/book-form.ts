@@ -25,6 +25,8 @@ export function init(box: HTMLElement, page: HTMLElement) {
     choice = (e as CustomEvent<Choice | null>).detail;
     if (choice) finished = false; // a new time starts a new booking
     error.textContent = '';
+    send.textContent = choice?.left === 0 ? s.wait : s.send;
+    el('full').hidden = choice?.left !== 0;
     show();
   });
   const refuse = (code: string) => {
@@ -40,21 +42,25 @@ export function init(box: HTMLElement, page: HTMLElement) {
     e.preventDefault();
     if (!choice || send.disabled) return;
     send.disabled = true;
+    const label = send.textContent;
+    const asked = choice;
+    const full = asked.left === 0;
     send.textContent = s.sending;
     const f = new FormData(form);
-    const r = await api<Booked>('POST', '/bookings', { item: choice.item, day: choice.day, time: choice.time, name: f.get('name'), phone: f.get('phone'), note: f.get('note'), lang });
+    const r = await api<Partial<Booked> & { code?: string; place?: number; key: string }>('POST', full ? '/waiting' : '/bookings', { item: asked.item, day: asked.day, time: asked.time, name: f.get('name'), phone: f.get('phone'), note: f.get('note'), lang });
     send.disabled = false;
-    send.textContent = s.send;
+    send.textContent = label;
     if (!r.ok) {
       refuse(r.code);
-      if (r.code === 'full' || r.code === 'closed') page.dispatchEvent(new CustomEvent(RELOAD));
+      if (['full', 'open', 'closed'].includes(r.code)) page.dispatchEvent(new CustomEvent(RELOAD));
       return;
     }
-    const b = r.data.booking;
+    const b = r.data.booking ?? { ...asked, code: r.data.code ?? '', fils: 0 };
     remember({ code: b.code, key: r.data.key });
     el('what').textContent = fill(s.done, { what: itemById(b.item)?.name[lang] ?? b.item, day: dayLong(b.day, lang), time: isolate(b.time) });
     el('code').textContent = b.code;
-    el('keep').textContent = b.fils ? s.keep : s.keepFree;
+    el('title').textContent = full ? s.waitTitle : s.doneTitle;
+    el('keep').textContent = full ? fill(s.waitKeep, { n: r.data.place ?? 1 }) : b.fils ? s.keep : s.keepFree;
     refuse('');
     error.textContent = '';
     form.reset();
