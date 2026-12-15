@@ -1,0 +1,63 @@
+---
+// The staff desk: sign in, then one panel at a time.
+import type { Lang } from '../../types';
+import { fill } from '../sessions/format';
+import { DEMO_PASSCODE } from './demo';
+import { en, ar } from './strings';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+const demo = !import.meta.env.PUBLIC_API_URL;
+---
+<section class="zf-view kt-view" data-view="desk" aria-labelledby="dk-h" hidden>
+  <div class="zf-wrap" data-dk data-lang={lang} data-copy={JSON.stringify(s)}>
+    <p class="zf-kicker">{s.kicker}</p>
+    <h1 class="zf-h1" id="dk-h" tabindex="-1">{s.title}</h1>
+    <p class="kt-lead">{s.lead}</p>
+    {demo && <p class="dk-demo" set:html={fill(s.demo, { code: `<bdi class="dk-code">${DEMO_PASSCODE}</bdi>` })} />}
+    <p class="kt-status" role="status" data-dk-status></p>
+    <form class="kt-card dk-sign" data-dk-form novalidate>
+      <p class="kt-field"><label for="dk-name">{s.name}</label><input id="dk-name" name="name" maxlength="40" autocomplete="name" /></p>
+      <p class="kt-field"><label for="dk-pass">{s.passcode}</label><input id="dk-pass" name="passcode" type="password" dir="ltr" maxlength="200" autocomplete="current-password" /></p>
+      <button class="zf-btn zf-btn--plum" data-dk-enter>{s.enter}</button>
+    </form>
+    <div data-dk-in hidden>
+      <div class="kt-row dk-who"><strong data-dk-hello></strong><button class="zf-btn zf-btn--line" type="button" data-dk-leave>{s.leave}</button></div>
+      <div class="dk-nav" role="group" aria-label={s.parts} data-dk-nav></div>
+      <section class="dk-panel" data-panel="today" aria-labelledby="dk-today">
+        <h2 id="dk-today">{s.today}</h2>
+        <dl class="dk-tiles" data-dk-tiles></dl>
+        <h3>{s.list}</h3>
+        <div data-dk-list></div>
+      </section>
+      {/* more panels */}
+    </div>
+  </div>
+</section>
+<style is:global>
+  .dk-sign { max-width: 420px; }
+  .dk-demo { max-width: 62ch; padding: 12px 16px; border-inline-start: 4px solid currentColor; line-height: 1.6; }
+  .dk-code { white-space: nowrap; font-weight: 700; }
+  [data-dk] .kt-field :is(input, select, textarea) { width: 100%; box-sizing: border-box; }
+  .dk-who { justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .dk-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .dk-nav:has(> :only-child) { display: none; }
+  .dk-nav button { min-height: 44px; padding: 8px 18px; border: 1px solid currentColor; border-radius: 999px; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+  .dk-nav button[aria-pressed='true'] { box-shadow: inset 0 0 0 2px currentColor; background: color-mix(in srgb, currentColor 14%, transparent); }
+  .dk-nav button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+  .dk-panel[hidden] { display: none; }
+  [data-dk] .dk-panel[data-panel] h2 { margin: 0 0 14px; font-size: 1.5rem; font-family: inherit; font-weight: 700; letter-spacing: 0; line-height: 1.4; }
+  [data-dk] .dk-panel[data-panel] h3 { margin: 22px 0 10px; font-size: 1.1rem; font-family: inherit; font-weight: 700; letter-spacing: 0; line-height: 1.4; }
+  .dk-tiles { display: grid; gap: 12px; margin: 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }
+  .dk-tiles > div { padding: 14px 16px; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 14px; }
+  .dk-tiles dt { font-size: 15px; }
+  .dk-tiles dd { margin: 4px 0 0; font-size: 1.6rem; font-weight: 700; }
+  .dk-scroll { overflow-x: auto; }
+  .dk-table { width: 100%; border-collapse: collapse; text-align: start; }
+  .dk-table :is(th, td) { padding: 10px 12px; border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent); text-align: start; vertical-align: top; }
+</style>
+<script>
+  import { init } from './desk-page';
+  const root = document.querySelector<HTMLElement>('[data-dk]');
+  if (root) init(root);
+</script>

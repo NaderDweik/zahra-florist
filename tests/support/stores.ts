@@ -34,7 +34,7 @@ export const stores: [string, () => Store][] = [
 /** A Wednesday, 10:00 in Amman. */
 export const NOW = new Date('2027-03-03T07:00:00Z');
 export function client(store: Store, now = NOW, extra: Partial<Ctx> = {}) {
-  const ctx = { store, secret: 'test-secret', now, ...extra } as Ctx;
+  const ctx = { store, secret: 'test-secret', staffHash: '', now, ...extra } as Ctx;
   const call = async (method: string, address: string, body: Record<string, unknown> = {}, token = '', from = 'c1') => {
     const url = new URL(address, 'http://x');
     const r = await handle({ method, path: url.pathname, query: url.searchParams, body, token, client: from }, ctx);

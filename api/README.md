@@ -11,6 +11,7 @@ Run every command below in this folder (`cd api`), where `wrangler.jsonc` is.
 1. `npx wrangler d1 create zahra-florist`, then copy the id into `wrangler.jsonc`.
 2. `npx wrangler d1 migrations apply zahra-florist --remote`
 3. `npx wrangler secret put SECRET` with at least 32 random characters.
+   Then make a staff passcode with `npx tsx hash.ts "a long passcode"` and store the result with `npx wrangler secret put STAFF_HASH`.
 4. Set `ORIGINS` in `wrangler.jsonc` to the address of the website without a path (for example `https://name.github.io`), then `npx wrangler deploy`.
 5. Build the website with `PUBLIC_API_URL` set to the address of the Worker.
 
