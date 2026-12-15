@@ -4,6 +4,7 @@ import type { Ctx } from '../../../api/src/http';
 import { site } from '../../../api/src/site';
 import { deviceStore } from './device-store';
 import { examples } from './examples';
+import { DEMO_HASH } from '../staff-desk/demo';
 
 const base = String(import.meta.env.PUBLIC_API_URL ?? '').replace(/\/+$/, '');
 export const isDemo = !base;
@@ -20,7 +21,7 @@ function deviceSecret(): string {
 }
 async function deviceContext(): Promise<Ctx> {
   const now = new Date();
-  return { store: deviceStore(localStorage, site.store, examples(now)), secret: deviceSecret(), now };
+  return { store: deviceStore(localStorage, site.store, examples(now)), secret: deviceSecret(), staffHash: DEMO_HASH, now };
 }
 
 export async function api<T>(method: 'GET' | 'POST', address: string, body: Record<string, unknown> = {}, token = ''): Promise<Answer<T>> {

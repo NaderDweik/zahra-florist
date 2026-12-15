@@ -7,11 +7,13 @@ export interface Env {
   DB: Database;
   /** long random text, set with `wrangler secret put SECRET` */
   SECRET?: string;
+  /** made with api/hash.ts, set with `wrangler secret put STAFF_HASH` */
+  STAFF_HASH?: string;
   /** sites allowed to call this API, separated by commas */
   ORIGINS?: string;
 }
 const MAX_BODY = 10_000;
-export const context = (env: Env): Ctx => ({ store: sqlStore(env.DB), secret: env.SECRET ?? '', now: new Date() });
+export const context = (env: Env): Ctx => ({ store: sqlStore(env.DB), secret: env.SECRET ?? '', staffHash: env.STAFF_HASH ?? '', now: new Date() });
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {

@@ -1,4 +1,5 @@
 ---
+import StaffDesk from '../features/staff-desk/Desk.astro';
 import ManageBooking from '../features/manage-booking/Manage.astro';
 import Sessions from '../features/sessions/Sessions.astro';
 import PrivacyCentre from '../features/privacy-centre/PrivacyCentre.astro';
@@ -584,6 +585,7 @@ const heroNote = isAr ? 'الباقة تُرسم حسب اختيارك' : 'The b
     <YearInBloom lang={lang} />
     <Sessions lang={lang} />
     <ManageBooking lang={lang} />
+    <StaffDesk lang={lang} />
     <section class="zf-view zf-missing" data-view="missing" aria-labelledby="zf-h-missing" hidden>
       <div class="zf-wrap zf-missing__card">
         <p class="zf-kicker">{t.missing.kicker}</p>
