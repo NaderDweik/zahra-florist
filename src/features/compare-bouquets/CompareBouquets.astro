@@ -1,0 +1,142 @@
+---
+// Bouquet comparison on the shop page: pick two or three ready arrangements and see them side by side.
+// Each compared card has an add-to-cart button that uses the shop's own handler in Site.astro.
+import { arrangements, type Lang } from '../../site/content';
+import { en, ar } from './strings';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+// Start with the first two bouquets ticked, so the page shows a comparison at once.
+const starting = new Set(arrangements.slice(0, 2).map((a) => a.id));
+const options = arrangements.map((a) => ({ id: a.id, name: a.name[lang], on: starting.has(a.id) }));
+---
+<section class="zf-wrap zf-cmp" aria-labelledby="zf-h-cmp" data-zf-cmp>
+  <header class="zf-cmp__head">
+    <p class="zf-kicker">{s.kicker}</p>
+    <h2 class="zf-h2 zf-h2--sm" id="zf-h-cmp">{s.title}</h2>
+    <p class="zf-lead">{s.lead}</p>
+  </header>
+
+  <fieldset class="zf-cmp__pick">
+    <legend class="zf-label">{s.pickLabel}</legend>
+    <div class="zf-cmp__list">
+      {options.map((o) => (
+        <label class="zf-cmp__opt">
+          <input type="checkbox" value={o.id} checked={o.on} data-zf-cmp-pick />
+          <span>{o.name}</span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+  <p class="zf-hint zf-cmp__status" data-zf-cmp-status aria-live="polite"></p>
+
+  <ul class="zf-cmp__grid" data-zf-cmp-grid></ul>
+  <p class="zf-hint zf-cmp__note">{s.note}</p>
+</section>
+
+<style is:global>
+  .zf-cmp { margin-top: clamp(56px, 8vw, 96px); padding-top: clamp(36px, 5vw, 56px); border-top: 1px solid var(--zf-line); }
+  .zf-cmp__head { margin-bottom: 24px; max-width: 680px; }
+  .zf .zf-cmp__head > * + * { margin-top: 12px; }
+  .zf-cmp__pick { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .zf-cmp__pick .zf-label { padding: 0; margin-bottom: 10px; }
+  .zf-cmp__list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .zf-cmp__opt { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding-block: 8px; padding-inline: 44px 16px; border-radius: 999px; border: 1px solid var(--zf-line); background: var(--zf-card); cursor: pointer; font-size: 15px; }
+  .zf-cmp__opt input { position: absolute; inset-inline-start: 14px; top: 50%; translate: 0 -50%; width: 18px; height: 18px; margin: 0; accent-color: var(--zf-plum); }
+  .zf-cmp__opt { border-color: var(--zf-mute); }
+  .zf-cmp__opt:has(input:checked) { border-color: var(--zf-plum); background: var(--zf-blush-l); }
+  .zf-cmp__opt:has(input:disabled) { opacity: 0.55; cursor: not-allowed; }
+  .zf-cmp__opt:has(input:focus-visible) { outline: 3px solid var(--zf-green); outline-offset: 3px; }
+  .zf .zf-cmp__status { min-height: 1.5em; margin: 12px 0 0; }
+  .zf-cmp__grid { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+  .zf-cmp__card { display: grid; gap: 12px; align-content: start; padding: clamp(18px, 2.5vw, 24px); border-radius: 22px; background: var(--zf-card); box-shadow: 0 1px 0 var(--zf-line); }
+  .zf-cmp__name { font-family: var(--zf-serif); font-size: 22px; line-height: 1.25; }
+  .zf-cmp__rows { display: grid; gap: 10px; margin: 0; }
+  .zf-cmp__row { display: grid; gap: 2px; padding-top: 10px; border-top: 1px dashed var(--zf-line); }
+  .zf-cmp__row dt { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--zf-green); font-weight: 600; }
+  .zf[data-lang='ar'] .zf-cmp__row dt { letter-spacing: 0; text-transform: none; font-size: 14px; }
+  .zf-cmp__row dd { margin: 0; font-size: 16px; }
+  .zf-cmp__tag { display: inline-block; margin-inline-start: 8px; padding: 2px 10px; border-radius: 999px; background: var(--zf-btn); color: #fff; font-size: 12px; font-weight: 600; vertical-align: middle; }
+  .zf-cmp__card .zf-btn { justify-self: start; }
+  .zf .zf-cmp__note { margin-top: 18px; max-width: 640px; }
+  @media (prefers-reduced-motion: reduce) { .zf-cmp__opt { transition: none; } }
+</style>
+
+<script>
+  import { arrangements, content, fill, fmtJod, type Lang } from '../../site/content';
+  import { unitFor } from '../vase-life/logic';
+  import { bestIn, MAX_COMPARE, summarise, type Entry } from './logic';
+  import { en, ar } from './strings';
+
+  const root = document.querySelector<HTMLElement>('[data-zf-cmp]');
+  if (root) {
+    const lang: Lang = root.closest<HTMLElement>('[data-zf]')?.dataset.lang === 'ar' ? 'ar' : 'en';
+    const s = lang === 'ar' ? ar : en;
+    const shopAdd = content[lang].shop.add;
+    const boxes = Array.from(root.querySelectorAll<HTMLInputElement>('[data-zf-cmp-pick]'));
+    const status = root.querySelector<HTMLElement>('[data-zf-cmp-status]');
+    const grid = root.querySelector<HTMLUListElement>('[data-zf-cmp-grid]');
+
+    const card = (e: Entry, best: ReturnType<typeof bestIn>) => {
+      const a = arrangements.find((x) => x.id === e.id)!;
+      const li = document.createElement('li');
+      li.className = 'zf-cmp__card';
+
+      const name = document.createElement('h3');
+      name.className = 'zf-cmp__name';
+      name.textContent = a.name[lang];
+
+      const rows = document.createElement('dl');
+      rows.className = 'zf-cmp__rows';
+      const row = (label: string, value: string, tag?: string) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'zf-cmp__row';
+        const dt = document.createElement('dt');
+        dt.textContent = label;
+        const dd = document.createElement('dd');
+        dd.textContent = value;
+        if (tag) {
+          const t = document.createElement('span');
+          t.className = 'zf-cmp__tag';
+          t.textContent = tag;
+          dd.append(t);
+        }
+        wrap.append(dt, dd);
+        rows.append(wrap);
+      };
+      row(s.size, fill(s.stems, { n: e.stems }));
+      row(s.life, e.life ? fill(s.lifeValue, { low: e.life.low, high: e.life.high, unit: unitFor(e.life.high, s.units) }) : '-', best.longest.includes(e.id) ? s.best.longest : undefined);
+      row(s.price, fmtJod(e.price, lang), best.cheapest.includes(e.id) ? s.best.cheapest : undefined);
+      row(s.scent, s.scentLevel[e.scent]);
+
+      const add = document.createElement('button');
+      add.type = 'button';
+      add.className = 'zf-btn zf-btn--plum zf-btn--sm';
+      add.dataset.zfAdd = e.id;
+      add.textContent = shopAdd;
+      li.append(name, rows, add);
+      return li;
+    };
+
+    const render = () => {
+      const picked = boxes.filter((b) => b.checked);
+      boxes.forEach((b) => { b.disabled = !b.checked && picked.length >= MAX_COMPARE; });
+      if (picked.length >= MAX_COMPARE) {
+        if (status) status.textContent = s.max;
+      } else if (status) status.textContent = picked.length < 2 ? s.needTwo : '';
+      if (!grid) return;
+      if (picked.length < 2) {
+        grid.replaceChildren();
+        return;
+      }
+      const chosen = arrangements.filter((a) => picked.some((b) => b.value === a.id));
+      const entries = chosen.map(summarise);
+      const best = bestIn(entries);
+      grid.replaceChildren(...entries.map((e) => card(e, best)));
+    };
+
+    boxes.forEach((b) => b.addEventListener('change', render));
+    render();
+  }
+</script>
