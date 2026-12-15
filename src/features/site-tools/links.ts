@@ -1,0 +1,6 @@
+// Links in the tools row of the footer. Each tool adds one line.
+export interface ToolLink { hash: string; en: string; ar: string }
+
+export const toolLinks: ToolLink[] = [
+  { hash: '#/comfort', en: 'Comfort settings', ar: 'إعدادات الراحة' },
+];
