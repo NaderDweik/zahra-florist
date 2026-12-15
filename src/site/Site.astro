@@ -20,6 +20,9 @@ import VaseMatcher from '../features/vase-matcher/VaseMatcher.astro';
 import { en as vaseEn, ar as vaseAr } from '../features/vase-matcher/strings';
 import CompareBouquets from '../features/compare-bouquets/CompareBouquets.astro';
 import { en as cmpEn, ar as cmpAr } from '../features/compare-bouquets/strings';
+import PetSafe from '../features/pet-safe/PetSafe.astro';
+import { en as petEn, ar as petAr } from '../features/pet-safe/strings';
+import { isPetSafe, worstLevel } from '../features/pet-safe/logic';
 import { en as careEn, ar as careAr } from '../features/vase-life/strings';
 import { photosFor, type DemoPhoto } from '../photo';
 
@@ -37,6 +40,7 @@ const photoSlot: Record<string, string> = {
   sunrise: 'bouquet-sunrise', velvet: 'bouquet-velvet', 'quiet-lily': 'bouquet-lily', 'tulip-thanks': 'bouquet-tulip', 'little-cloud': 'bouquet-cloud',
   'pink-peony': 'bouquet-peony', 'bridal-white': 'bouquet-bridal', 'garden-mix': 'bouquet-garden', 'blush-dozen': 'bouquet-blush',
 };
+const petT = isAr ? petAr : petEn;
 const shopItems = arrangements.map((a) => ({
   ...a,
   label: nm(a.name),
@@ -45,6 +49,8 @@ const shopItems = arrangements.map((a) => ({
   svg: bouquetSvg(a.stems, a.wrap),
   photo: ph[photoSlot[a.id] ?? ''] as DemoPhoto | undefined,
   occText: a.occasions.map((o) => nm(occasionName[o])).join(' · '),
+  petSafe: isPetSafe(a.stems),
+  petLine: worstLevel(a.stems) === 'avoid' ? petT.cardAvoid : worstLevel(a.stems) === 'check' ? petT.cardCheck : '',
 }));
 const wrapOpts = wraps.map((w) => ({ ...w, label: nm(w.name), note: nm(w.note) }));
 const occChips = [{ id: 'all', label: t.shop.all }, ...occasionIds.map((id) => ({ id, label: nm(occasionName[id]) }))];
@@ -227,12 +233,15 @@ const heroNote = isAr ? 'الباقة تُرسم حسب اختيارك' : 'The b
           </select>
         </label>
       </div>
+      <div class="zf-wrap zf-pet-toggle">
+        <label><input type="checkbox" data-zf-petsafe /> <span>{petT.toggle}</span></label>
+      </div>
       <p class="zf-wrap zf-count" aria-live="polite" data-zf-shop-count></p>
 
       <div class="zf-wrap">
         <ul class="zf-grid zf-grid--3" data-zf-grid>
           {shopItems.map((a) => (
-            <li class="zf-card" data-zf-card data-occ={a.occasions.join(' ')} data-price={a.price} data-name={a.label}>
+            <li class="zf-card" data-zf-card data-occ={a.occasions.join(' ')} data-price={a.price} data-name={a.label} data-pet-safe={a.petSafe ? 'yes' : 'no'}>
               {a.photo ? (
                 <div class="zf-card__art zf-card__art--photo"><Photo p={a.photo} lang={lang} ar={1} width={560} sizes="(min-width: 900px) 30vw, 90vw" decorative /></div>
               ) : (
@@ -243,6 +252,7 @@ const heroNote = isAr ? 'الباقة تُرسم حسب اختيارك' : 'The b
                 <h3 class="zf-h3">{a.label}</h3>
                 <p class="zf-card__desc">{a.blurb}</p>
                 <p class="zf-card__occ">{a.occText}</p>
+                {a.petLine && <p class="zf-card__pet">{a.petLine}</p>}
                 <div class="zf-card__foot">
                   <span class="zf-price">{price(a.price)}</span>
                   <button type="button" class="zf-btn zf-btn--plum zf-btn--sm" data-zf-add={a.id}>{t.shop.add}</button>
@@ -259,6 +269,7 @@ const heroNote = isAr ? 'الباقة تُرسم حسب اختيارك' : 'The b
       </div>
 
       <CompareBouquets lang={lang} />
+      <PetSafe lang={lang} />
       <SeasonCalendar lang={lang} />
       <ImportantDates lang={lang} />
     </section>
@@ -586,6 +597,7 @@ const heroNote = isAr ? 'الباقة تُرسم حسب اختيارك' : 'The b
           <li><a href="#/build" data-zf-jump=".zf-harm">{harmT.footer}</a></li>
           <li><a href="#/build" data-zf-jump=".zf-vase">{vaseT.footer}</a></li>
           <li><a href="#/shop" data-zf-jump=".zf-cmp">{cmpT.footer}</a></li>
+          <li><a href="#/shop" data-zf-jump=".zf-pet">{petT.footer}</a></li>
         </ul>
       </div>
       <div>
@@ -667,6 +679,7 @@ const heroNote = isAr ? 'الباقة تُرسم حسب اختيارك' : 'The b
     let cart: Line[] = read<Line[]>('cart', []).filter((l) => l && typeof l.id === 'string' && l.qty > 0);
     let draft = read<{ stems: Counts; wrap: string }>('draft', { stems: {}, wrap: 'kraft' });
     let shopOcc = 'all';
+    let shopPetOnly = false;
     let currentView = 'home';
 
     const originalCards = $$<HTMLElement>('[data-zf-card]');
@@ -743,7 +756,7 @@ const heroNote = isAr ? 'الباقة تُرسم حسب اختيارك' : 'The b
       let shown = 0;
       cards.forEach((c) => {
         const occ = (c.dataset.occ ?? '').split(' ');
-        const on = shopOcc === 'all' || occ.includes(shopOcc);
+        const on = (shopOcc === 'all' || occ.includes(shopOcc)) && (!shopPetOnly || c.dataset.petSafe === 'yes');
         c.hidden = !on;
         if (on) shown++;
       });
@@ -1160,6 +1173,9 @@ const heroNote = isAr ? 'الباقة تُرسم حسب اختيارك' : 'The b
         draft.wrap = (target as HTMLInputElement).value;
         saveDraft();
         renderBuilder();
+      } else if (target.matches('[data-zf-petsafe]')) {
+        shopPetOnly = (target as HTMLInputElement).checked;
+        applyShop();
       } else if (target.matches('[data-zf-sort]')) {
         sortShop((target as HTMLSelectElement).value);
         applyShop();
