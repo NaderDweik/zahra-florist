@@ -1,0 +1,39 @@
+---
+// Everyone booked on one day, grouped by start time, with one-press check-in.
+import type { Lang } from '../../types';
+import { en, ar } from './strings';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+---
+<section class="dk-panel" data-panel="board" aria-labelledby="db-h" data-lang={lang} data-copy={JSON.stringify(s)} hidden>
+  <h2 id="db-h">{s.title}</h2>
+  <div class="kt-row db-pick">
+    <button class="zf-btn zf-btn--line" type="button" data-dbd-step="-1">{s.before}</button>
+    <p class="kt-field"><label for="db-day">{s.day}</label><input id="db-day" type="date" data-dbd-day /></p>
+    <button class="zf-btn zf-btn--line" type="button" data-dbd-step="1">{s.after}</button>
+  </div>
+  <p class="kt-status" role="status" data-dbd-status></p>
+  <div data-dbd-list></div>
+</section>
+<style is:global>
+  .db-pick { align-items: end; }
+  .db-pick .kt-field { margin: 0; }
+  .db-group { margin: 0 0 22px; }
+  .db-group > h3 { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; }
+  .db-group > h3 small { font-size: 15px; font-weight: 400; }
+  .db-guests { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .db-guest { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; padding: 12px 16px; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-inline-start: 6px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 12px; }
+  .db-guest[data-state='arrived'], .db-guest[data-state='done'] { border-inline-start-color: currentColor; }
+  .db-guest[data-state='noshow'], .db-guest[data-state='cancelled'] { border-style: dashed; }
+  .db-guest p { margin: 0; line-height: 1.6; }
+  .db-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .db-acts button { min-height: 44px; padding: 6px 14px; border: 1px solid currentColor; border-radius: 10px; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .db-acts button:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+  .db-acts button:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+</style>
+<script>
+  import { init } from './day-board';
+  const panel = document.querySelector<HTMLElement>('[data-panel=board]');
+  if (panel) init(panel);
+</script>
