@@ -72,6 +72,10 @@ jobs:
             url=$(gh pr create -R "$REPO" --base main --head "$BRANCH" --title "$(cat "$RUNNER_TEMP/title")" --body-file "$RUNNER_TEMP/body")
             number=${url##*/}
           fi
+          # opened ahead: it was stacked on the day before, now it goes into main
+          if [ "$(gh api "repos/$REPO/pulls/$number" -q .base.ref)" != "main" ]; then
+            gh api -X PATCH "repos/$REPO/pulls/$number" -f base=main --silent
+          fi
           echo "number=$number" >> "$GITHUB_OUTPUT"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
@@ -106,4 +110,11 @@ jobs:
             [ "$try" = 5 ] && exit 1
             sleep 10
           done
-          git push "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" --delete "$QUEUED" "$BRANCH"
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          git push "$remote" --delete "$QUEUED"
+          # the next pull request is stacked on this branch: move it to main first, or GitHub would close it
+          stacked=$(gh api "repos/$REPO/pulls?state=open&base=$BRANCH&per_page=100" -q '.[].number')
+          for n in $stacked; do
+            gh api -X PATCH "repos/$REPO/pulls/$n" -f base=main --silent
+          done
+          git push "$remote" --delete "$BRANCH"
