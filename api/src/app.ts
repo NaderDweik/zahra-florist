@@ -6,6 +6,7 @@ import { bookingRoutes } from './routes/bookings';
 import { manage } from './routes/manage';
 import { sessions } from './routes/sessions';
 import { staff } from './routes/staff';
+import { waiting } from './routes/waiting';
 
 export const routes: Route[] = [
   ...sessions,
@@ -13,6 +14,7 @@ export const routes: Route[] = [
   ...manage,
   ...staff,
   ...board,
+  ...waiting,
 ];
 
 export async function handle(req: Req, ctx: Ctx): Promise<Res> {

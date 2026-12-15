@@ -1,6 +1,7 @@
 ---
 // The staff desk: sign in, then one panel at a time.
 import type { Lang } from '../../types';
+import WaitingPanel from '../waiting-list/WaitingPanel.astro';
 import DayBoard from '../day-board/DayBoard.astro';
 import { fill } from '../sessions/format';
 import { DEMO_PASSCODE } from './demo';
@@ -32,6 +33,7 @@ const demo = !import.meta.env.PUBLIC_API_URL;
         <div data-dk-list></div>
       </section>
       <DayBoard lang={lang} />
+      <WaitingPanel lang={lang} />
       {/* more panels */}
     </div>
   </div>

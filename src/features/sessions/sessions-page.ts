@@ -36,8 +36,8 @@ export function init(root: HTMLElement) {
   };
   const drawTimes = () => {
     const d = days.find((x) => x.day === day);
-    timesBox.replaceChildren(...(d?.times ?? []).map((t) => h('label', { class: 'se-time' },
-      h('input', { type: 'radio', name: 'se-time', value: t.time, disabled: t.left === 0, checked: t.time === time, change: () => { time = t.time; announce(); } }),
+    timesBox.replaceChildren(...(d?.times ?? []).map((t) => h('label', { class: 'se-time', 'data-full': t.left === 0 },
+      h('input', { type: 'radio', name: 'se-time', value: t.time, checked: t.time === time, change: () => { time = t.time; announce(); } }),
       h('b', { dir: 'ltr' }, t.time), h('span', {}, places(t.left, lang)))));
     if (!d?.times.length) timesBox.append(h('p', {}, s.noTimes));
     announce();
@@ -60,7 +60,7 @@ export function init(root: HTMLElement) {
     days = r.ok ? r.data.days : [];
     seats = r.ok ? r.data.places : 1;
     if (!days.some((d) => d.day === day && d.times.length)) day = (days.find((d) => free(d) > 0) ?? days.find((d) => d.times.length))?.day ?? '';
-    if (!days.find((d) => d.day === day)?.times.some((t) => t.time === time && t.left > 0)) time = '';
+    if (!days.find((d) => d.day === day)?.times.some((t) => t.time === time)) time = '';
     drawDays();
     drawTimes();
   }

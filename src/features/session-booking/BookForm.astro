@@ -9,6 +9,7 @@ const s = lang === 'ar' ? ar : en;
 <div data-bk data-lang={lang} data-copy={JSON.stringify(s)}>
   <p data-bk-pick>{s.pick}</p>
   <form data-bk-form novalidate hidden>
+    <p data-bk-full hidden>{s.fullHint}</p>
     <p class="kt-field"><label for="bk-name">{s.name}</label><input id="bk-name" name="name" autocomplete="name" maxlength="60" required /></p>
     <p class="kt-field"><label for="bk-phone">{s.phone}</label><input id="bk-phone" name="phone" type="tel" dir="ltr" autocomplete="tel" maxlength="24" required aria-describedby="bk-hint" /><small id="bk-hint">{s.phoneHint}</small></p>
     <p class="kt-field"><label for="bk-note">{s.note}</label><input id="bk-note" name="note" maxlength="200" /></p>

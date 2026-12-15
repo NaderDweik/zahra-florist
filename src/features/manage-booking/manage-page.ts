@@ -8,7 +8,7 @@ import { dayLong, fill, isolate, places } from '../sessions/format';
 import { fromLink, linkFor, mine, remember, type Mine } from './mine';
 import type { en } from './strings';
 
-interface View { booking: { code: string; item: string; day: string; time: string; status: Status }; canChange: boolean; key?: string }
+interface View { booking: { code: string; item: string; day: string; time: string; status: Status }; canChange: boolean; key?: string; waiting?: boolean; place?: number }
 
 export function init(root: HTMLElement) {
   const lang = root.dataset.lang as Lang;
@@ -53,7 +53,8 @@ export function init(root: HTMLElement) {
     el('what').textContent = itemById(b.item)?.name[lang] ?? b.item;
     el('when').textContent = when(b);
     el('code').textContent = b.code;
-    el('state').textContent = s[b.status];
+    el('state').textContent = r.data.waiting ? fill(s.waiting, { n: r.data.place ?? 1 }) : s[b.status];
+    el('leave').hidden = !r.data.waiting;
     cancel.hidden = el('change').hidden = !r.data.canChange;
     one.hidden = false;
     status.textContent = message;
@@ -86,6 +87,13 @@ export function init(root: HTMLElement) {
     const { code, key } = now;
     await show(await api<View>('POST', '/bookings/cancel', { code, key }), key, s.cancelledNow);
     if (cancel.hidden) el('what').focus();
+  });
+  el('leave').addEventListener('click', async () => {
+    if (!now) return;
+    const r = await api('POST', '/waiting/leave', { code: now.code, key: now.key });
+    status.textContent = r.ok ? s.left : errorText(r.code, lang);
+    one.hidden = r.ok;
+    if (r.ok) root.querySelector<HTMLElement>('h1')?.focus();
   });
   cancel.addEventListener('blur', () => { sure = false; cancel.textContent = s.cancel; });
   el('link').addEventListener('click', async () => {

@@ -12,6 +12,10 @@ export const en = {
   keep: 'Keep this code. You pay when you come.',
   keepFree: 'Keep this code. There is nothing to pay.',
   again: 'Book another',
+  wait: 'Join the waiting list',
+  fullHint: 'This time is full. Join the line, and if a place opens you are booked automatically.',
+  waitTitle: 'You are on the waiting list',
+  waitKeep: 'You are number {n} in line. If a place opens, this code becomes your booking. Open it any time to check.',
   manage: 'Move or cancel it',
 };
 export const ar: typeof en = {
@@ -28,5 +32,9 @@ export const ar: typeof en = {
   keep: 'يُرجى الاحتفاظ بهذا الرمز. الدفع عند الحضور.',
   keepFree: 'يُرجى الاحتفاظ بهذا الرمز. لا يوجد ما يُدفع.',
   again: 'حجز آخر',
+  wait: 'الانضمام إلى قائمة الانتظار',
+  fullHint: 'هذا الوقت مكتمل. عند الانضمام إلى القائمة يُحجز المكان تلقائياً إذا توفّر.',
+  waitTitle: 'تمت الإضافة إلى قائمة الانتظار',
+  waitKeep: 'الترتيب في القائمة: {n}. إذا توفّر مكان يصبح هذا الرمز حجزاً، ويمكن التحقق منه في أي وقت.',
   manage: 'نقل الحجز أو إلغاؤه',
 };

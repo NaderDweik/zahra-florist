@@ -27,6 +27,7 @@ const s = lang === 'ar' ? ar : en;
         <div class="kt-row">
           <button class="zf-btn zf-btn--line" type="button" data-mg-link>{s.link}</button>
           <button class="zf-btn zf-btn--line" type="button" data-mg-cancel>{s.cancel}</button>
+          <button class="zf-btn zf-btn--line" type="button" data-mg-leave hidden>{s.leave}</button>
         </div>
         {!import.meta.env.PUBLIC_API_URL && <p>{s.linkDemo}</p>}
       </section>
