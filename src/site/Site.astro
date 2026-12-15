@@ -1,4 +1,6 @@
 ---
+import SiteTools from '../features/site-tools/SiteTools.astro';
+import ComfortSettings from '../features/comfort-settings/ComfortSettings.astro';
 import { content, stems, wraps, arrangements, areas, slots, occasionIds, occasionName, fill, fmtJod, type Lang } from './content';
 import { bouquetSvg, slotLabel, CARD_LIMIT } from './logic';
 import Logo from './Logo.astro';
@@ -561,6 +563,7 @@ const heroNote = isAr ? 'الباقة تُرسم حسب اختيارك' : 'The b
       <WeddingPlanner lang={lang} />
     </section>
 
+    <ComfortSettings lang={lang} />
     <section class="zf-view zf-missing" data-view="missing" aria-labelledby="zf-h-missing" hidden>
       <div class="zf-wrap zf-missing__card">
         <p class="zf-kicker">{t.missing.kicker}</p>
@@ -627,6 +630,7 @@ const heroNote = isAr ? 'الباقة تُرسم حسب اختيارك' : 'The b
       <ThemeSwitch lang={lang} />
       <a href="#zf-main">{t.footer.top}</a>
     </div>
+    <SiteTools lang={lang} />
   </footer>
 
   <div class="zf-toasts" data-zf-toasts role="status" aria-live="polite"></div>

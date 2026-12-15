@@ -1,0 +1,35 @@
+---
+// Footer row of site tools, and the plain building blocks (kt-*) their pages share. Colours come from the text colour,
+// so they follow every theme.
+import type { Lang } from '../../types';
+import { toolLinks } from './links';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<nav class="zf-wrap kt-tools" aria-label={lang === 'ar' ? 'أدوات الموقع' : 'Site tools'}>
+  {toolLinks.map((l) => <a href={l.hash}>{l[lang]}</a>)}
+</nav>
+
+<style is:global>
+  .kt-tools { display: flex; flex-wrap: wrap; gap: 4px 22px; padding-block: 18px; border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); margin-top: 24px; }
+  .kt-tools a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; }
+  .kt-view { padding-block: clamp(96px, 12vw, 140px) clamp(48px, 8vw, 96px); }
+  .kt-view.kt-view h1 { margin: 8px 0 14px; }
+  .kt-view .kt-lead { max-width: 62ch; margin: 0 0 28px; line-height: 1.65; }
+  .kt-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); align-items: start; }
+  .kt-card { min-width: 0; border: 1px solid color-mix(in srgb, currentColor 22%, transparent); border-radius: 14px; padding: clamp(18px, 3vw, 26px); background: color-mix(in srgb, currentColor 4%, transparent); }
+  .kt-view .kt-card > h2, .kt-view .kt-card > legend { margin: 0 0 14px; padding: 0; font-size: 1.2rem; font-weight: 700; line-height: 1.35; }
+  .kt-view .kt-card > legend { float: inline-start; width: 100%; }
+  .kt-card > legend + * { clear: both; }
+  .kt-view .kt-card p { margin: 0 0 12px; line-height: 1.6; }
+  .kt-choice { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+  .kt-choice input { width: 20px; height: 20px; flex: none; accent-color: currentColor; }
+  .kt-view .kt-field { display: grid; gap: 6px; margin-bottom: 14px; min-width: 0; font-weight: 600; }
+  .kt-field input, .kt-field select, .kt-field textarea { box-sizing: border-box; width: 100%; min-width: 0; min-height: 46px; padding: 10px 12px; font: inherit; font-weight: 400; color: inherit; background: transparent; border: 1px solid color-mix(in srgb, currentColor 60%, transparent); border-radius: 10px; }
+  .kt-field option { color: #111; background: #fff; }
+  .kt-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .kt-view .kt-list { list-style: none; margin: 0 0 14px; padding: 0; }
+  .kt-view .kt-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; padding: 12px 0; border-bottom: 1px solid color-mix(in srgb, currentColor 16%, transparent); overflow-wrap: anywhere; }
+  .kt-view .kt-status { min-height: 1.6em; margin: 14px 0 0; font-weight: 600; }
+  .kt-view :focus-visible, .kt-tools a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+</style>
