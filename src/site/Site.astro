@@ -12,6 +12,8 @@ import CareTimer from '../features/vase-life/CareTimer.astro';
 import ThemeSwitch from '../features/moonlight-theme/ThemeSwitch.astro';
 import ImportantDates from '../features/date-keeper/ImportantDates.astro';
 import { en as datesEn, ar as datesAr } from '../features/date-keeper/strings';
+import SeasonCalendar from '../features/season-calendar/SeasonCalendar.astro';
+import { en as seasonEn, ar as seasonAr } from '../features/season-calendar/strings';
 import { en as careEn, ar as careAr } from '../features/vase-life/strings';
 import { photosFor, type DemoPhoto } from '../photo';
 
@@ -51,6 +53,7 @@ const meanT = isAr ? meanAr : meanEn;
 const msgT = isAr ? msgAr : msgEn;
 const careT = isAr ? careAr : careEn;
 const datesT = isAr ? datesAr : datesEn;
+const seasonT = isAr ? seasonAr : seasonEn;
 const heroNote = isAr ? 'الباقة تُرسم حسب اختيارك' : 'The bouquet is drawn from your choices';
 ---
 
@@ -246,6 +249,7 @@ const heroNote = isAr ? 'الباقة تُرسم حسب اختيارك' : 'The b
         </div>
       </div>
 
+      <SeasonCalendar lang={lang} />
       <ImportantDates lang={lang} />
     </section>
 
@@ -562,10 +566,11 @@ const heroNote = isAr ? 'الباقة تُرسم حسب اختيارك' : 'The b
         <h2 class="zf-foot__h">{t.footer.navTitle}</h2>
         <ul class="zf-foot__links">
           {navItems.map((i) => <li><a href={i.href}>{i.label}</a></li>)}
-          <li><a href="#/build">{meanT.footer}</a></li>
-          <li><a href="#/checkout">{msgT.footer}</a></li>
-          <li><a href="#/order">{careT.footer}</a></li>
-          <li><a href="#/shop">{datesT.footer}</a></li>
+          <li><a href="#/build" data-zf-jump=".zf-mean">{meanT.footer}</a></li>
+          <li><a href="#/checkout" data-zf-jump=".zf-help">{msgT.footer}</a></li>
+          <li><a href="#/order" data-zf-jump=".zf-care">{careT.footer}</a></li>
+          <li><a href="#/shop" data-zf-jump=".zf-dates">{datesT.footer}</a></li>
+          <li><a href="#/shop" data-zf-jump=".zf-season">{seasonT.footer}</a></li>
         </ul>
       </div>
       <div>
@@ -1207,6 +1212,22 @@ const heroNote = isAr ? 'الباقة تُرسم حسب اختيارك' : 'The b
     });
 
     window.addEventListener('hashchange', () => route(false));
+    // Footer links to one part of a view: let the view open first, then go to that part if it is showing.
+    $$<HTMLAnchorElement>('[data-zf-jump]').forEach((link) =>
+      link.addEventListener('click', (e) => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+        const jump = () => {
+          const part = root.querySelector<HTMLElement>(link.dataset.zfJump ?? '');
+          if (part?.offsetParent) part.scrollIntoView({ behavior: 'instant' as ScrollBehavior, block: 'start' });
+        };
+        if (link.hash === location.hash) {
+          e.preventDefault();
+          jump();
+        } else {
+          window.addEventListener('hashchange', () => requestAnimationFrame(jump), { once: true });
+        }
+      }),
+    );
     route(true);
   }
 </script>

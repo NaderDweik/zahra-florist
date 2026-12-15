@@ -1,0 +1,79 @@
+---
+// Season calendar on the shop: twelve months, what is in bloom, and the best-value stems in each.
+import { stems, type Lang } from '../../site/content';
+import { bestValueIn, inBloom } from './logic';
+import { en, ar } from './strings';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+const months = s.months.map((name, i) => {
+  const m = i + 1;
+  const blooms = inBloom(m);
+  const best = bestValueIn(m);
+  return {
+    m,
+    name,
+    blooms: blooms.map((b) => ({ id: b.stem.id, label: b.stem.name[lang], color: b.stem.color, best: b.best })),
+    bestText: best.length ? s.bestValue.replace('{list}', best.map((x) => x.name[lang]).join(lang === 'ar' ? '، ' : ', ')) : '',
+  };
+});
+---
+<section class="zf-wrap zf-season" aria-labelledby="zf-h-season" data-zf-season>
+  <header class="zf-season__head">
+    <p class="zf-kicker">{s.kicker}</p>
+    <h2 class="zf-h2 zf-h2--sm" id="zf-h-season">{s.title}</h2>
+    <p class="zf-lead">{s.intro}</p>
+  </header>
+
+  <ol class="zf-season__grid">
+    {months.map((mo) => (
+      <li class="zf-season__m" data-zf-season-month={mo.m}>
+        <h3 class="zf-season__name">{mo.name}</h3>
+        <p class="zf-season__now" data-zf-season-now hidden>{s.now}</p>
+        <p class="zf-season__k">{s.inBloom}</p>
+        <ul class="zf-season__chips">
+          {mo.blooms.map((b) => (
+            <li class="zf-season__chip" data-best={b.best ? 'true' : 'false'}>
+              <span class="zf-season__sw" style={`--c:${b.color}`} aria-hidden="true"></span>
+              {b.label}
+            </li>
+          ))}
+        </ul>
+        {mo.bestText && <p class="zf-season__best">{mo.bestText}</p>}
+      </li>
+    ))}
+  </ol>
+  <p class="zf-hint zf-season__foot">{s.footnote}</p>
+</section>
+
+<style is:global>
+  .zf-season { margin-top: clamp(56px, 8vw, 96px); padding-top: clamp(36px, 5vw, 56px); border-top: 1px solid var(--zf-line); }
+  .zf-season__head { margin-bottom: 28px; max-width: 680px; }
+  .zf-season__now { justify-self: start; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--zf-btn); color: #fff; }
+  .zf-season__now[hidden] { display: none; }
+  .zf .zf-season__head > * + * { margin-top: 12px; }
+  .zf .zf-season__foot { margin-top: 18px; }
+  .zf-season__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+  .zf-season__m { display: grid; gap: 10px; align-content: start; padding: 18px; border-radius: 20px; background: var(--zf-card); box-shadow: 0 1px 0 var(--zf-line); }
+  .zf-season__m[aria-current='date'] { box-shadow: 0 0 0 2px var(--zf-plum); }
+  .zf-season__name { font-family: var(--zf-serif); font-size: 21px; line-height: 1.2; }
+  .zf-season__k { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--zf-green); font-weight: 600; }
+  .zf[data-lang='ar'] .zf-season__k { letter-spacing: 0; text-transform: none; font-size: 14px; }
+  .zf-season__chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .zf-season__chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--zf-blush-l); font-size: 13px; }
+  .zf-season__chip[data-best='true'] { font-weight: 600; box-shadow: inset 0 0 0 1px var(--zf-plum); }
+  .zf-season__sw { width: 12px; height: 12px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(42, 26, 38, 0.2); }
+  .zf-season__best { font-size: 13px; color: var(--zf-ink); padding-top: 8px; border-top: 1px dashed var(--zf-line); }
+  .zf-season__foot { margin-top: 18px; }
+</style>
+
+<script>
+  // Mark the current month, so the page shows where the year is now.
+  const root = document.querySelector<HTMLElement>('[data-zf-season]');
+  const current = root?.querySelector<HTMLElement>(`[data-zf-season-month="${new Date().getMonth() + 1}"]`);
+  if (current) {
+    current.setAttribute('aria-current', 'date');
+    current.querySelector<HTMLElement>('[data-zf-season-now]')?.removeAttribute('hidden');
+  }
+</script>
