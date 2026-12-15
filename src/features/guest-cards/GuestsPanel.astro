@@ -1,0 +1,50 @@
+---
+// Everyone who has booked, with their history and a note for the team.
+import type { Lang } from '../../types';
+import { en, ar } from './strings';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+---
+<section class="dk-panel" data-panel="guests" aria-labelledby="gc-h" data-lang={lang} data-copy={JSON.stringify(s)} hidden>
+  <h2 id="gc-h">{s.title}</h2>
+  <p class="kt-status" role="status" data-gc-status></p>
+  <div data-gc-all>
+    <form class="kt-row gc-find" role="search" data-gc-form>
+      <p class="kt-field"><label for="gc-q">{s.search}</label><input id="gc-q" name="q" type="search" maxlength="60" autocomplete="off" /></p>
+      <button class="zf-btn zf-btn--line">{s.find}</button>
+    </form>
+    <ul class="gc-list" data-gc-list></ul>
+  </div>
+  <div data-gc-one hidden>
+    <button class="zf-btn zf-btn--line" type="button" data-gc-back>{s.back}</button>
+    <h3 class="gc-name" tabindex="-1" data-gc-name></h3>
+    <dl class="dk-tiles" data-gc-facts></dl>
+    <form class="gc-note" data-gc-noteform>
+      <p class="kt-field"><label for="gc-note">{s.note}</label><textarea id="gc-note" name="note" rows="3" maxlength="500" aria-describedby="gc-hint"></textarea><small id="gc-hint">{s.noteHint}</small></p>
+      <p data-gc-by></p>
+      <button class="zf-btn zf-btn--plum">{s.save}</button>
+    </form>
+    <h3>{s.history}</h3>
+    <ul class="kt-list" data-gc-history></ul>
+  </div>
+</section>
+<style is:global>
+  .gc-find { align-items: end; }
+  .gc-find .kt-field { flex: 1 1 240px; margin: 0; min-width: 0; }
+  .gc-list { display: grid; gap: 10px; margin: 18px 0 0; padding: 0; list-style: none; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+  .gc-list button { display: grid; gap: 4px; width: 100%; padding: 14px 16px; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 14px; background: none; color: inherit; font: inherit; line-height: 1.5; text-align: start; cursor: pointer; }
+  .gc-list button:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+  .gc-list button:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+  [data-dk] .dk-panel[data-panel] .gc-name { font-size: 1.4rem; }
+  [data-dk] [data-gc-back] { margin: 12px 0 20px; }
+  [data-dk] .gc-note [data-gc-by] { margin: 8px 0 14px; }
+  .gc-note { max-width: 620px; margin-top: 20px; }
+  .gc-note small { display: block; margin-top: 6px; font-size: 14px; line-height: 1.5; }
+  [data-gc-facts] dd { font-size: 1.2rem; }
+</style>
+<script>
+  import { init } from './guests-panel';
+  const panel = document.querySelector<HTMLElement>('[data-panel=guests]');
+  if (panel) init(panel);
+</script>
