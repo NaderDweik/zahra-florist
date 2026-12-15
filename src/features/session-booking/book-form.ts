@@ -4,9 +4,10 @@ import { api } from '../api-client/client';
 import { errorText } from '../sessions/errors';
 import { dayLong, fill, isolate } from '../sessions/format';
 import { CHOICE, RELOAD, type Choice } from '../sessions/sessions-page';
+import { remember } from '../manage-booking/mine';
 import type { en } from './strings';
 
-interface Booked { booking: { code: string; item: string; day: string; time: string; fils: number } }
+interface Booked { key: string; booking: { code: string; item: string; day: string; time: string; fils: number } }
 
 export function init(box: HTMLElement, page: HTMLElement) {
   const lang = box.dataset.lang as Lang;
@@ -50,6 +51,7 @@ export function init(box: HTMLElement, page: HTMLElement) {
       return;
     }
     const b = r.data.booking;
+    remember({ code: b.code, key: r.data.key });
     el('what').textContent = fill(s.done, { what: itemById(b.item)?.name[lang] ?? b.item, day: dayLong(b.day, lang), time: isolate(b.time) });
     el('code').textContent = b.code;
     el('keep').textContent = b.fils ? s.keep : s.keepFree;

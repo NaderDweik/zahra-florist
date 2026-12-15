@@ -12,6 +12,7 @@ export const en = {
   keep: 'Keep this code. You pay when you come.',
   keepFree: 'Keep this code. There is nothing to pay.',
   again: 'Book another',
+  manage: 'Move or cancel it',
 };
 export const ar: typeof en = {
   name: 'الاسم',
@@ -27,4 +28,5 @@ export const ar: typeof en = {
   keep: 'يُرجى الاحتفاظ بهذا الرمز. الدفع عند الحضور.',
   keepFree: 'يُرجى الاحتفاظ بهذا الرمز. لا يوجد ما يُدفع.',
   again: 'حجز آخر',
+  manage: 'نقل الحجز أو إلغاؤه',
 };
