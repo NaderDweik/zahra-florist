@@ -1,6 +1,7 @@
 ---
 // The staff desk: sign in, then one panel at a time.
 import type { Lang } from '../../types';
+import ReportsPanel from '../desk-reports/ReportsPanel.astro';
 import ActivityPanel from '../activity-log/ActivityPanel.astro';
 import GuestsPanel from '../guest-cards/GuestsPanel.astro';
 import MessagesPanel from '../message-outbox/MessagesPanel.astro';
@@ -40,7 +41,7 @@ const demo = !import.meta.env.PUBLIC_API_URL;
       <MessagesPanel lang={lang} />
       <GuestsPanel lang={lang} />
       <ActivityPanel lang={lang} />
-      {/* more panels */}
+      <ReportsPanel lang={lang} />
     </div>
   </div>
 </section>

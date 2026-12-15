@@ -8,6 +8,7 @@ import { bookingRoutes } from './routes/bookings';
 import { cards } from './routes/cards';
 import { manage } from './routes/manage';
 import { messages } from './routes/messages';
+import { reports } from './routes/reports';
 import { sessions } from './routes/sessions';
 import { staff } from './routes/staff';
 import { waiting } from './routes/waiting';
@@ -22,6 +23,7 @@ export const routes: Route[] = [
   ...messages,
   ...cards,
   ...activity,
+  ...reports,
 ];
 
 export async function handle(req: Req, ctx: Ctx): Promise<Res> {
