@@ -7,6 +7,8 @@ interface Props { meta: DemoMeta; lang: Lang; }
 const { meta, lang } = Astro.props;
 const dir = lang === 'ar' ? 'rtl' : 'ltr';
 const other = lang === 'ar' ? 'en' : 'ar';
+// works at the domain root and under a sub-path (GitHub Pages: /<repo>/)
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 // photographer credits (Unsplash guidelines): one entry per photographer
 const credits = [...new Map(Object.values(photosFor(meta.slug)).map((p) => [p.authorUrl, p])).values()];
 const icon = `data:image/svg+xml,${encodeURIComponent(mark)}`;
@@ -41,7 +43,7 @@ const icon = `data:image/svg+xml,${encodeURIComponent(mark)}`;
         <svg width="20" height="20" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#c03f19"/><rect x="6" y="17" width="8" height="6" rx="1.5" fill="#fff8f2"/><rect x="16" y="17" width="8" height="6" rx="1.5" fill="#fff8f2"/><rect x="11" y="9" width="8" height="6" rx="1.5" fill="#fff8f2"/></svg>
         <span>{lang === 'ar' ? 'نموذج تصوّري من نبني' : 'Concept demo by Nibnee'}</span>
       </span>
-      <a class="nb-demo__lang" href={other === 'ar' ? '/ar' : '/'} data-nb-lang lang={other}>{other === 'ar' ? 'عربي' : 'EN'}</a>
+      <a class="nb-demo__lang" href={other === 'ar' ? `${base}/ar/` : `${base}/`} data-nb-lang lang={other}>{other === 'ar' ? 'عربي' : 'EN'}</a>
       <button class="nb-demo__x" type="button" aria-label={lang === 'ar' ? 'إخفاء' : 'Hide'} data-nb-hide>×</button>
     </aside>
 

@@ -2,6 +2,8 @@
 
 Hand-tied bouquets for every occasion, delivered across Amman the same day.
 
+**Live demo:** [English](https://naderdweik.github.io/zahra-florist/) · [العربية](https://naderdweik.github.io/zahra-florist/ar/)
+
 > **Concept project.** Zahra Flowers is a fictional business, not a real client. This site was designed and built as a portfolio piece by Nibnee.
 
 ![Zahra Flowers, English version](screenshots/en.webp)
