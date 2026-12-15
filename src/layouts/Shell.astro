@@ -1,0 +1,117 @@
+---
+// HTML document shell: head, photo credits, language switch and the shared demo dialog.
+import type { DemoMeta, Lang } from '../types';
+import { mark } from '../site/mark';
+import { photosFor, UTM } from '../photo';
+interface Props { meta: DemoMeta; lang: Lang; }
+const { meta, lang } = Astro.props;
+const dir = lang === 'ar' ? 'rtl' : 'ltr';
+const other = lang === 'ar' ? 'en' : 'ar';
+// photographer credits (Unsplash guidelines): one entry per photographer
+const credits = [...new Map(Object.values(photosFor(meta.slug)).map((p) => [p.authorUrl, p])).values()];
+const icon = `data:image/svg+xml,${encodeURIComponent(mark)}`;
+---
+<!doctype html>
+<html lang={lang} dir={dir}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{meta.name[lang]} — {meta.tagline[lang]}</title>
+    <meta name="description" content={meta.tagline[lang]} />
+    <meta name="theme-color" content={meta.themeColor} />
+    <link rel="icon" type="image/svg+xml" href={icon} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href={meta.fontsUrl} />
+  </head>
+  <body>
+    <slot />
+
+    {credits.length > 0 && (
+      <footer class="nb-credits" dir={dir}>
+        {lang === 'ar' ? 'الصور من ' : 'Photos from '}<a href={`https://unsplash.com/?${UTM}`} target="_blank" rel="noopener">Unsplash</a>{lang === 'ar' ? ' بعدسة ' : ' by '}
+        {credits.map((p, i) => (<>{i > 0 && (lang === 'ar' ? '، ' : ', ')}<a href={`${p.authorUrl}?${UTM}`} target="_blank" rel="noopener">{p.author}</a></>))}
+      </footer>
+    )}
+
+    <!-- Nibnee demo badge -->
+    <aside class="nb-demo" data-nb-demo>
+      <span class="nb-demo__brand">
+        <svg width="20" height="20" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#c03f19"/><rect x="6" y="17" width="8" height="6" rx="1.5" fill="#fff8f2"/><rect x="16" y="17" width="8" height="6" rx="1.5" fill="#fff8f2"/><rect x="11" y="9" width="8" height="6" rx="1.5" fill="#fff8f2"/></svg>
+        <span>{lang === 'ar' ? 'نموذج تصوّري من نبني' : 'Concept demo by Nibnee'}</span>
+      </span>
+      <a class="nb-demo__lang" href={other === 'ar' ? '/ar' : '/'} data-nb-lang lang={other}>{other === 'ar' ? 'عربي' : 'EN'}</a>
+      <button class="nb-demo__x" type="button" aria-label={lang === 'ar' ? 'إخفاء' : 'Hide'} data-nb-hide>×</button>
+    </aside>
+
+    <!-- Shared "this is a demo" dialog (call window.nbDemoNotice(title, body, preview?)) -->
+    <dialog class="nb-dlg" data-nb-dlg>
+      <form method="dialog">
+        <p class="nb-dlg__k">{lang === 'ar' ? 'هذا نموذج تجريبي' : 'This is a demo'}</p>
+        <h2 class="nb-dlg__t" data-nb-dlg-t></h2>
+        <p class="nb-dlg__b" data-nb-dlg-b></p>
+        <pre class="nb-dlg__pre" data-nb-dlg-pre hidden></pre>
+        <button class="nb-dlg__ok">{lang === 'ar' ? 'حسناً' : 'Got it'}</button>
+      </form>
+    </dialog>
+
+    <script>
+      // keep the current in-demo view when switching language
+      document.querySelector<HTMLAnchorElement>('[data-nb-lang]')?.addEventListener('click', (e) => {
+        const a = e.currentTarget as HTMLAnchorElement;
+        a.href = a.href.split('#')[0] + location.hash;
+      });
+      document.querySelector('[data-nb-hide]')?.addEventListener('click', () => {
+        document.querySelector('[data-nb-demo]')?.classList.add('is-hidden');
+      });
+      const dlg = document.querySelector<HTMLDialogElement>('[data-nb-dlg]');
+      (window as any).nbDemoNotice = (title: string, body: string, preview?: string) => {
+        if (!dlg) return;
+        dlg.querySelector('[data-nb-dlg-t]')!.textContent = title;
+        dlg.querySelector('[data-nb-dlg-b]')!.textContent = body;
+        const pre = dlg.querySelector<HTMLElement>('[data-nb-dlg-pre]')!;
+        pre.hidden = !preview;
+        pre.textContent = preview || '';
+        dlg.showModal();
+      };
+    </script>
+
+    <style is:global>
+      .nb-demo {
+        position: fixed;
+        z-index: 9999;
+        bottom: 14px;
+        inset-inline-start: 14px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 5px;
+        border-radius: 999px;
+        background: rgba(22, 21, 18, 0.92);
+        color: #f3efe7;
+        font: 600 12.5px/1 system-ui, -apple-system, 'Segoe UI', sans-serif;
+        box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(8px);
+      }
+      .nb-demo.is-hidden { display: none; }
+      .nb-credits { padding: 14px 20px 72px; font: 12px/1.6 system-ui, -apple-system, 'Segoe UI', sans-serif; color: #6b665d; background: #f3efe7; text-align: center; }
+      .nb-credits a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+      .nb-demo a, .nb-demo button { color: inherit; text-decoration: none; font: inherit; background: none; border: 0; cursor: pointer; }
+      .nb-demo__brand { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; }
+      [dir='rtl'] .nb-demo__brand { padding: 4px 4px 4px 10px; }
+      .nb-demo__lang { padding: 6px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); }
+      .nb-demo__x { width: 26px; height: 26px; border-radius: 50%; font-size: 16px !important; opacity: 0.7; }
+      .nb-demo__x:hover { opacity: 1; }
+
+      .nb-dlg { border: 0; border-radius: 18px; padding: 0; max-width: min(440px, calc(100vw - 32px)); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.5); font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #161512; }
+      .nb-dlg::backdrop { background: rgba(22, 21, 18, 0.55); backdrop-filter: blur(3px); }
+      .nb-dlg form { padding: 26px; display: grid; gap: 12px; }
+      .nb-dlg__k { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #c03f19; }
+      .nb-dlg__t { margin: 0; font-size: 22px; line-height: 1.25; }
+      .nb-dlg__b { margin: 0; color: #4f4b43; line-height: 1.6; }
+      .nb-dlg__pre { margin: 0; padding: 14px; border-radius: 12px; background: #f3efe7; white-space: pre-wrap; font: 14px/1.6 system-ui, -apple-system, 'Segoe UI', sans-serif; max-height: 40vh; overflow: auto; }
+      .nb-dlg__ok { justify-self: start; margin-top: 6px; padding: 12px 20px; border: 0; border-radius: 999px; background: #161512; color: #fff; font: 600 15px/1 inherit; cursor: pointer; }
+    </style>
+  </body>
+</html>

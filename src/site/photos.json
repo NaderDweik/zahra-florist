@@ -1,0 +1,107 @@
+{
+  "hero": {
+    "id": "01Wa3tPoQQ8",
+    "raw": "https://images.unsplash.com/photo-1487530811176-3780de880c2d",
+    "w": 2993,
+    "h": 2993,
+    "color": "#0c2626",
+    "blur": "LED014IVEgNw_2Ips:xt0KS1kB?G",
+    "alt": {
+      "en": "Lush mixed bouquet of roses, berries and soft foliage",
+      "ar": "باقة غنية من الورود والتوت والأوراق الناعمة"
+    },
+    "author": "Annie Spratt",
+    "authorUrl": "https://unsplash.com/@anniespratt",
+    "link": "https://unsplash.com/photos/bouquet-of-of-roses-01Wa3tPoQQ8"
+  },
+  "bouquet-sunrise": {
+    "id": "_DNIBm4npzk",
+    "raw": "https://images.unsplash.com/photo-1771134571934-1bc0b0dd94e3",
+    "w": 4485,
+    "h": 4485,
+    "color": "#a6a6a6",
+    "blur": "LKF55N?HKkT0?wt7NGkVLMoz$fxa",
+    "alt": {
+      "en": "Warm peach and orange rose bouquet",
+      "ar": "باقة ورود بدرجات الخوخي والبرتقالي الدافئة"
+    },
+    "author": "Liv Fletcher",
+    "authorUrl": "https://unsplash.com/@livfletch4",
+    "link": "https://unsplash.com/photos/a-bouquet-of-colorful-roses-in-bloom-_DNIBm4npzk"
+  },
+  "bouquet-velvet": {
+    "id": "ehGgVnHc-1Q",
+    "raw": "https://images.unsplash.com/photo-1548094967-e25a127d1f6d",
+    "w": 4133,
+    "h": 3850,
+    "color": "#d9d9d9",
+    "blur": "LfJZri%2?^t7ohWAWBay.SkCkWWB",
+    "alt": {
+      "en": "Two dozen deep red roses arranged in a round box",
+      "ar": "أربع وعشرون وردة حمراء داكنة في علبة دائرية"
+    },
+    "author": "Bence Balla-Schottner",
+    "authorUrl": "https://unsplash.com/@ballaschottner",
+    "link": "https://unsplash.com/photos/red-roses-ehGgVnHc-1Q"
+  },
+  "bouquet-peony": {
+    "id": "LRq5I_oAy-Q",
+    "raw": "https://images.unsplash.com/photo-1672665908764-096f5100d87c",
+    "w": 4000,
+    "h": 4000,
+    "color": "#262626",
+    "blur": "LBAvww?H0JR.wNaKNGkW5OOTxbVt",
+    "alt": {
+      "en": "Pink peonies in full bloom",
+      "ar": "باقة فاوانيا وردية متفتحة"
+    },
+    "author": "Marites Allen",
+    "authorUrl": "https://unsplash.com/@mithriluna",
+    "link": "https://unsplash.com/photos/a-bouquet-of-pink-and-white-flowers-on-a-black-background-LRq5I_oAy-Q"
+  },
+  "bouquet-bridal": {
+    "id": "uZavIjDsse0",
+    "raw": "https://images.unsplash.com/photo-1692167900605-e02666cadb6d",
+    "w": 4480,
+    "h": 4480,
+    "color": "#d9d9d9",
+    "blur": "LRL}KU~qxuxv%MfkD%t7-=WCM_ax",
+    "alt": {
+      "en": "Soft white and blush bridal bouquet with blue accents",
+      "ar": "باقة عروس بيضاء ووردية ناعمة بلمسات زرقاء"
+    },
+    "author": "Jennifer Kalenberg",
+    "authorUrl": "https://unsplash.com/@jkalen71",
+    "link": "https://unsplash.com/photos/a-bouquet-of-flowers-in-a-vase-on-a-table-uZavIjDsse0"
+  },
+  "bouquet-garden": {
+    "id": "pAav9YsJCoc",
+    "raw": "https://images.unsplash.com/photo-1712176511565-9c177269d2fe",
+    "w": 3112,
+    "h": 3387,
+    "color": "#d9d9d9",
+    "blur": "LVM7fS?a%gV@~padRjt7OZRjI9a{",
+    "alt": {
+      "en": "Colourful garden flower arrangement in a white vase",
+      "ar": "تنسيق زهور حدائقي ملون في مزهرية بيضاء"
+    },
+    "author": "Kerri Wolff",
+    "authorUrl": "https://unsplash.com/@kerri_penardi",
+    "link": "https://unsplash.com/photos/a-white-vase-filled-with-lots-of-colorful-flowers-pAav9YsJCoc"
+  },
+  "bouquet-blush": {
+    "id": "lyuRhYl5pZY",
+    "raw": "https://images.unsplash.com/photo-1686424735444-269a535f2be7",
+    "w": 3456,
+    "h": 3456,
+    "color": "#c0c0c0",
+    "blur": "LHM6VV55yX-U_$R%E29aTJIBIAS~",
+    "alt": {
+      "en": "Bouquet of soft blush-coral roses",
+      "ar": "باقة ورود بدرجات الوردي والمرجاني الناعم"
+    },
+    "author": "Johanne Pold Jacobsen",
+    "authorUrl": "https://unsplash.com/@johannepoldjacobsen",
+    "link": "https://unsplash.com/photos/a-vase-filled-with-pink-roses-on-top-of-a-table-lyuRhYl5pZY"
+  }
+}

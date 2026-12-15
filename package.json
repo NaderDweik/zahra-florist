@@ -1,0 +1,23 @@
+{
+  "name": "zahra-florist",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zahra Flowers: bilingual concept website (florist with same-day delivery)",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "astro": "^6.4.8"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
+  }
+}

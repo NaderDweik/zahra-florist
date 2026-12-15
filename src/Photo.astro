@@ -1,0 +1,45 @@
+---
+// <Photo p={photos.hero} lang={lang} ar={4/5} width={600} sizes="(min-width: 900px) 40vw, 100vw" />
+// Renders an Unsplash photo as a responsive <img> cropped to `ar` (width/height). Without `ar` keeps the original ratio.
+// `width` = the largest CSS px width it is shown at; srcset covers 1x–2x. Drop-in for an SVG art slot:
+// it fills its box (width:100%; height:100%; object-fit:cover) unless you pass `fill={false}`.
+import { photoUrl, type DemoPhoto } from './photo';
+interface Props {
+  p: DemoPhoto | undefined;
+  lang: 'en' | 'ar';
+  ar?: number;
+  width?: number;
+  sizes?: string;
+  class?: string;
+  loading?: 'lazy' | 'eager';
+  priority?: boolean;
+  fill?: boolean;
+  /** decorative: empty alt */
+  decorative?: boolean;
+  [key: string]: unknown;
+}
+const { p, lang, ar, width = 800, sizes, class: cls, loading = 'lazy', priority = false, fill = true, decorative = false, ...rest } = Astro.props;
+if (!p) throw new Error('Photo: missing photo entry (check the slot id in photos.json)');
+const ratio = ar ?? p.w / p.h;
+const steps = [0.5, 0.75, 1, 1.5, 2].map((k) => Math.min(Math.round(width * k), 2400));
+const srcset = [...new Set(steps)].map((w) => `${photoUrl(p, w, ar)} ${w}w`).join(', ');
+const w0 = Math.min(width, 1600);
+---
+<img
+  class:list={['dp', { 'dp--fill': fill }, cls]}
+  src={photoUrl(p, w0, ar)}
+  srcset={srcset}
+  sizes={sizes ?? `${width}px`}
+  width={w0}
+  height={Math.round(w0 / ratio)}
+  alt={decorative ? '' : p.alt[lang]}
+  loading={priority ? 'eager' : loading}
+  fetchpriority={priority ? 'high' : undefined}
+  decoding="async"
+  style={`background-color:${p.color}`}
+  {...rest}
+/>
+<style is:global>
+  .dp { display: block; max-width: 100%; height: auto; }
+  .dp--fill { width: 100%; height: 100%; object-fit: cover; }
+</style>

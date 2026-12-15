@@ -1,0 +1,72 @@
+---
+import { bouquetSvg } from './logic';
+
+// The hero bouquet is drawn by the same function the builder uses, so the home page and the builder match.
+const heroCounts = { rose: 7, peony: 3, ranunculus: 4, lily: 2, eucalyptus: 5, gypsophila: 6 };
+const svg = bouquetSvg(heroCounts, 'silk');
+---
+
+<div class="zf-art" aria-hidden="true">
+  <span class="zf-art__arch"></span>
+  <span class="zf-art__sun"></span>
+  <span class="zf-art__bq" set:html={svg} />
+  <span class="zf-art__petal zf-art__petal--a"></span>
+  <span class="zf-art__petal zf-art__petal--b"></span>
+  <span class="zf-art__petal zf-art__petal--c"></span>
+</div>
+
+<style is:global>
+  .zf-art {
+    position: relative;
+    width: 100%;
+    max-width: 460px;
+    aspect-ratio: 4 / 5;
+    margin-inline: auto;
+    isolation: isolate;
+  }
+  .zf-art__arch {
+    position: absolute;
+    inset: 8% 6% 0;
+    border-radius: 999px 999px 26px 26px;
+    background: linear-gradient(180deg, #f6d5d1 0%, #fbe9e5 60%, #fdf8f5 100%);
+    box-shadow: inset 0 0 0 1px rgba(106, 42, 87, 0.08);
+    z-index: -1;
+  }
+  .zf-art__sun {
+    position: absolute;
+    inset-inline-start: 12%;
+    top: 4%;
+    width: 22%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #fff4d6, #f2c77a 70%);
+    opacity: 0.85;
+    z-index: -1;
+  }
+  .zf-art__bq {
+    position: absolute;
+    inset: 4% 0 0;
+    display: block;
+  }
+  .zf-art__bq :global(svg) { display: block; width: 100%; height: 100%; overflow: visible; }
+  .zf-art__bq :global(.zf-bq__front) { transform-box: fill-box; }
+  .zf-art__petal {
+    position: absolute;
+    width: 16%;
+    aspect-ratio: 1;
+    border-radius: 60% 0 60% 0;
+    background: #b8325f;
+    opacity: 0.7;
+    animation: zf-drift 9s ease-in-out infinite;
+  }
+  .zf-art__petal--a { inset-inline-start: 4%; top: 58%; }
+  .zf-art__petal--b { inset-inline-end: 8%; top: 18%; width: 10%; background: #e9a3b3; animation-delay: -3s; }
+  .zf-art__petal--c { inset-inline-end: 22%; bottom: 6%; width: 12%; background: #3f6b43; opacity: 0.45; animation-delay: -6s; }
+  @keyframes zf-drift {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+    50% { transform: translate3d(0, -12px, 0) rotate(18deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .zf-art__petal { animation: none; }
+  }
+</style>

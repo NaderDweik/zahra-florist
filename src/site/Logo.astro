@@ -1,0 +1,72 @@
+---
+import { mark } from './mark';
+
+interface Props {
+  lang: 'en' | 'ar';
+  tone?: 'default' | 'light';
+  size?: number;
+}
+
+const { lang, tone = 'default', size = 40 } = Astro.props;
+const isAr = lang === 'ar';
+const name = isAr ? 'زهرة' : 'Zahra';
+const sub = isAr ? 'زهور · عمّان' : 'Flowers · Amman';
+---
+
+<span class:list={['zf-brandlogo', tone === 'light' && 'is-light', isAr && 'is-ar']} style={`--zf-size:${size}px`}>
+  <span class="zf-brandlogo__mark" aria-hidden="true" set:html={mark} />
+  <span class="zf-brandlogo__type">
+    <span class="zf-brandlogo__name">{name}</span>
+    <span class="zf-brandlogo__sub">{sub}</span>
+  </span>
+</span>
+
+<style>
+  .zf-brandlogo {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--zf-size) * 0.24);
+    line-height: 1;
+    color: #2a1a26;
+  }
+  .zf-brandlogo__mark {
+    display: block;
+    flex: none;
+    width: var(--zf-size);
+    height: var(--zf-size);
+    transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .zf-brandlogo__mark :global(svg) { display: block; width: 100%; height: 100%; }
+  .zf-brandlogo__type { display: grid; row-gap: calc(var(--zf-size) * 0.1); }
+  .zf-brandlogo__name {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: calc(var(--zf-size) * 0.66);
+    letter-spacing: 0.01em;
+  }
+  .zf-brandlogo__sub {
+    font-family: 'Outfit', system-ui, sans-serif;
+    font-weight: 500;
+    font-size: calc(var(--zf-size) * 0.17);
+    letter-spacing: 0.36em;
+    text-transform: uppercase;
+    color: #3f6b43;
+    white-space: nowrap;
+  }
+  .zf-brandlogo.is-ar .zf-brandlogo__name {
+    font-family: 'Lateef', 'Playfair Display', serif;
+    font-style: normal;
+    font-weight: 700;
+    font-size: calc(var(--zf-size) * 0.62);
+  }
+  .zf-brandlogo.is-ar .zf-brandlogo__sub {
+    font-family: 'Noto Sans Arabic', 'Outfit', sans-serif;
+    font-weight: 600;
+    font-size: calc(var(--zf-size) * 0.24);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .zf-brandlogo.is-light { color: #fdf8f5; }
+  .zf-brandlogo.is-light .zf-brandlogo__sub { color: #f6d5d1; }
+</style>
