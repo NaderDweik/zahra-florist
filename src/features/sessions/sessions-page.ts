@@ -65,7 +65,7 @@ export function init(root: HTMLElement) {
     drawTimes();
   }
   root.querySelectorAll('[name=se-item]').forEach((i) => i.addEventListener('change', load));
-  root.addEventListener(RELOAD, load);
+  root.addEventListener(RELOAD, (e) => { if ((e as CustomEvent).detail === 'clear') time = ''; load(); });
   const open = () => { if (/^#\/sessions\b/.test(location.hash)) load(); };
   window.addEventListener('hashchange', open);
   open();

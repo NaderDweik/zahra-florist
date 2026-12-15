@@ -1,9 +1,11 @@
 // The whole API as one function: a request in, an answer out.
 import { fail, type Ctx, type Req, type Res, type Route } from './http';
+import { bookingRoutes } from './routes/bookings';
 import { sessions } from './routes/sessions';
 
 export const routes: Route[] = [
   ...sessions,
+  ...bookingRoutes,
 ];
 
 export async function handle(req: Req, ctx: Ctx): Promise<Res> {
