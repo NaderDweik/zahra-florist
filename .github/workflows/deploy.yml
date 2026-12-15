@@ -27,6 +27,7 @@ jobs:
         uses: actions/configure-pages@v6
       - run: npm ci
       - run: npm run check
+      - run: npm test
       - run: npx astro build --site "$SITE_ORIGIN" --base "$BASE_PATH"
         env:
           ASTRO_TELEMETRY_DISABLED: 1
