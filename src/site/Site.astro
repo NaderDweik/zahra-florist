@@ -10,6 +10,8 @@ import MessageHelper from '../features/message-helper/MessageHelper.astro';
 import { en as msgEn, ar as msgAr } from '../features/message-helper/strings';
 import CareTimer from '../features/vase-life/CareTimer.astro';
 import ThemeSwitch from '../features/moonlight-theme/ThemeSwitch.astro';
+import ImportantDates from '../features/date-keeper/ImportantDates.astro';
+import { en as datesEn, ar as datesAr } from '../features/date-keeper/strings';
 import { en as careEn, ar as careAr } from '../features/vase-life/strings';
 import { photosFor, type DemoPhoto } from '../photo';
 
@@ -48,6 +50,7 @@ const stemRows = stems.map((s) => ({
 const meanT = isAr ? meanAr : meanEn;
 const msgT = isAr ? msgAr : msgEn;
 const careT = isAr ? careAr : careEn;
+const datesT = isAr ? datesAr : datesEn;
 const heroNote = isAr ? 'الباقة تُرسم حسب اختيارك' : 'The bouquet is drawn from your choices';
 ---
 
@@ -242,6 +245,8 @@ const heroNote = isAr ? 'الباقة تُرسم حسب اختيارك' : 'The b
           <a class="zf-btn zf-btn--plum" href="#/build">{t.shop.emptyCta}</a>
         </div>
       </div>
+
+      <ImportantDates lang={lang} />
     </section>
 
     <!-- ================= BUILDER ================= -->
@@ -560,6 +565,7 @@ const heroNote = isAr ? 'الباقة تُرسم حسب اختيارك' : 'The b
           <li><a href="#/build">{meanT.footer}</a></li>
           <li><a href="#/checkout">{msgT.footer}</a></li>
           <li><a href="#/order">{careT.footer}</a></li>
+          <li><a href="#/shop">{datesT.footer}</a></li>
         </ul>
       </div>
       <div>
