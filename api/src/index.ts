@@ -25,6 +25,7 @@ export default {
     await ctx.store.remove('attempts', { at: ['', new Date(ctx.now.getTime() - 2 * 864e5).toISOString()] });
     // names and numbers are not kept for ever
     await ctx.store.remove('outbox', { day: ['', addDays(localNow(ctx.now).day, -7)] });
+    await ctx.store.remove('activity', { day: ['', addDays(localNow(ctx.now).day, -35)] });
   },
   async fetch(request: Request, env: Env): Promise<Response> {
     const origin = request.headers.get('origin') ?? '';
