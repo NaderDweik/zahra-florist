@@ -53,7 +53,7 @@ npm run build    # static build in dist/
 ## Code layout
 
 - `src/site/`: the website itself: page sections, content in both languages, and artwork
-- `src/layouts/Shell.astro`: HTML shell, photo credits and language switch
+- `src/layouts/Shell.astro`: HTML shell and language switch
 - `src/pages/`: the English and Arabic routes
 
-Photos are from [Unsplash](https://unsplash.com), loaded from its CDN, with photographers credited in the site footer.
+Photos are from [Unsplash](https://unsplash.com), loaded from its CDN.
