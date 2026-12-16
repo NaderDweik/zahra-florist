@@ -38,4 +38,3 @@ export function photoUrl(p: DemoPhoto, w: number, ar?: number, q = 72): string {
 // client-side scripts: import { rawUrl } from '../photo-url' (keeps the photo registry out of the browser bundle)
 export { rawUrl } from './photo-url';
 
-export const UTM = 'utm_source=nibnee_demos&utm_medium=referral';

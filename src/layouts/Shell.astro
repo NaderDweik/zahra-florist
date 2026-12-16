@@ -1,16 +1,13 @@
 ---
-// HTML document shell: head, photo credits, language switch and the shared demo dialog.
+// HTML document shell: head, language switch and the shared demo dialog.
 import type { DemoMeta, Lang } from '../types';
 import { mark } from '../site/mark';
-import { photosFor, UTM } from '../photo';
 interface Props { meta: DemoMeta; lang: Lang; }
 const { meta, lang } = Astro.props;
 const dir = lang === 'ar' ? 'rtl' : 'ltr';
 const other = lang === 'ar' ? 'en' : 'ar';
 // works at the domain root and under a sub-path (GitHub Pages: /<repo>/)
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-// photographer credits (Unsplash guidelines): one entry per photographer
-const credits = [...new Map(Object.values(photosFor(meta.slug)).map((p) => [p.authorUrl, p])).values()];
 const icon = `data:image/svg+xml,${encodeURIComponent(mark)}`;
 ---
 <!doctype html>
@@ -29,13 +26,6 @@ const icon = `data:image/svg+xml,${encodeURIComponent(mark)}`;
   </head>
   <body>
     <slot />
-
-    {credits.length > 0 && (
-      <footer class="nb-credits" dir={dir}>
-        {lang === 'ar' ? 'الصور من ' : 'Photos from '}<a href={`https://unsplash.com/?${UTM}`} target="_blank" rel="noopener">Unsplash</a>{lang === 'ar' ? ' بعدسة ' : ' by '}
-        {credits.map((p, i) => (<>{i > 0 && (lang === 'ar' ? '، ' : ', ')}<a href={`${p.authorUrl}?${UTM}`} target="_blank" rel="noopener">{p.author}</a></>))}
-      </footer>
-    )}
 
     <!-- Nibnee demo badge -->
     <aside class="nb-demo" data-nb-demo>
@@ -97,8 +87,8 @@ const icon = `data:image/svg+xml,${encodeURIComponent(mark)}`;
         backdrop-filter: blur(8px);
       }
       .nb-demo.is-hidden { display: none; }
-      .nb-credits { padding: 14px 20px 72px; font: 12px/1.6 system-ui, -apple-system, 'Segoe UI', sans-serif; color: #6b665d; background: #f3efe7; text-align: center; }
-      .nb-credits a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+      /* room under the site's own footer, so the badge never covers its last line */
+      body:has(.nb-demo:not(.is-hidden)) footer[class*='-foot']:not([class*='__']) { border-bottom: 60px solid transparent; }
       .nb-demo a, .nb-demo button { color: inherit; text-decoration: none; font: inherit; background: none; border: 0; cursor: pointer; }
       .nb-demo__brand { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; }
       [dir='rtl'] .nb-demo__brand { padding: 4px 4px 4px 10px; }
