@@ -8,6 +8,8 @@ import FlowerMeanings from '../features/flower-meanings/FlowerMeanings.astro';
 import { en as meanEn, ar as meanAr } from '../features/flower-meanings/strings';
 import MessageHelper from '../features/message-helper/MessageHelper.astro';
 import { en as msgEn, ar as msgAr } from '../features/message-helper/strings';
+import CareTimer from '../features/vase-life/CareTimer.astro';
+import { en as careEn, ar as careAr } from '../features/vase-life/strings';
 import { photosFor, type DemoPhoto } from '../photo';
 
 interface Props { lang: Lang }
@@ -44,6 +46,7 @@ const stemRows = stems.map((s) => ({
 }));
 const meanT = isAr ? meanAr : meanEn;
 const msgT = isAr ? msgAr : msgEn;
+const careT = isAr ? careAr : careEn;
 const heroNote = isAr ? 'الباقة تُرسم حسب اختيارك' : 'The bouquet is drawn from your choices';
 ---
 
@@ -501,6 +504,7 @@ const heroNote = isAr ? 'الباقة تُرسم حسب اختيارك' : 'The b
             <p class="zf-hint" data-zf-o-nocard>{t.order.noCard}</p>
           </section>
         </div>
+        <CareTimer lang={lang} />
         <p class="zf-lead zf-lead--sm" data-zf-rv>{t.order.whatsNext}</p>
         <div class="zf-actions" data-zf-rv>
           <a class="zf-btn zf-btn--plum" href="#/shop">{t.order.shopMore}</a>
@@ -554,6 +558,7 @@ const heroNote = isAr ? 'الباقة تُرسم حسب اختيارك' : 'The b
           {navItems.map((i) => <li><a href={i.href}>{i.label}</a></li>)}
           <li><a href="#/build">{meanT.footer}</a></li>
           <li><a href="#/checkout">{msgT.footer}</a></li>
+          <li><a href="#/order">{careT.footer}</a></li>
         </ul>
       </div>
       <div>
