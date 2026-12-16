@@ -1,0 +1,120 @@
+---
+// Card message helper, inside the gift fields at checkout. Picks an editable draft from occasion, tone and name.
+import { occasionIds, occasionName, type Lang } from '../../site/content';
+import { CARD_LIMIT } from '../../site/logic';
+import { NAME_LIMIT, TONES } from './logic';
+import { en, ar } from './strings';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+const occasions = occasionIds.map((id) => ({ id, label: occasionName[id][lang] }));
+const tones = [
+  { id: TONES[0], label: s.toneWarm },
+  { id: TONES[1], label: s.tonePlayful },
+  { id: TONES[2], label: s.toneFormal },
+];
+---
+<details class="zf-help" data-zf-help>
+  <summary class="zf-help__sum">{s.title}</summary>
+  <div class="zf-help__body">
+    <p class="zf-hint">{s.intro}</p>
+    <div class="zf-grid2">
+      <label class="zf-field">
+        <span class="zf-label">{s.occasion}</span>
+        <select data-zf-draft-occ>
+          {occasions.map((o) => <option value={o.id}>{o.label}</option>)}
+        </select>
+      </label>
+      <label class="zf-field">
+        <span class="zf-label">{s.tone}</span>
+        <select data-zf-draft-tone>
+          {tones.map((t) => <option value={t.id}>{t.label}</option>)}
+        </select>
+      </label>
+    </div>
+    <label class="zf-field">
+      <span class="zf-label">{s.name}</span>
+      <input type="text" maxlength={NAME_LIMIT} autocomplete="off" aria-describedby="zf-draft-namehint" data-zf-draft-name />
+      <span class="zf-hint" id="zf-draft-namehint">{s.nameHint}</span>
+    </label>
+    <div>
+      <button type="button" class="zf-btn zf-btn--line zf-btn--sm" data-zf-draft-write>{s.write}</button>
+    </div>
+    <div class="zf-help__out" data-zf-draft-out hidden>
+      <label class="zf-field">
+        <span class="zf-label">{s.draftLabel}</span>
+        <textarea rows="3" maxlength={CARD_LIMIT} data-zf-draft-text></textarea>
+      </label>
+      <div class="zf-help__btns">
+        <button type="button" class="zf-btn zf-btn--plum zf-btn--sm" data-zf-draft-use>{s.use}</button>
+        <button type="button" class="zf-btn zf-btn--line zf-btn--sm" data-zf-draft-next>{s.another}</button>
+      </div>
+    </div>
+    <p class="zf-hint" aria-live="polite" data-zf-draft-msg></p>
+  </div>
+</details>
+
+<style is:global>
+  .zf-help { border-radius: 16px; background: #fff; border: 1px solid var(--zf-line); }
+  .zf-help__sum { display: flex; align-items: center; min-height: 48px; padding: 10px 16px; cursor: pointer; font-weight: 600; color: var(--zf-plum); list-style: none; border-radius: 16px; }
+  .zf-help__sum::-webkit-details-marker { display: none; }
+  .zf-help__sum::after { content: '+'; margin-inline-start: auto; font-size: 22px; line-height: 1; padding-inline-start: 12px; }
+  .zf-help[open] > .zf-help__sum::after { content: '\2212'; }
+  .zf-help__sum:focus-visible { outline: 3px solid var(--zf-green); outline-offset: -3px; }
+  .zf-help__body { display: grid; gap: 14px; padding: 4px 16px 18px; }
+  .zf-help__out { display: grid; gap: 12px; }
+  .zf-help__out[hidden] { display: none; }
+  .zf-help__btns { display: flex; flex-wrap: wrap; gap: 10px; }
+</style>
+
+<script>
+  import { CARD_LIMIT } from '../../site/logic';
+  import { cleanName, draftFor } from './logic';
+  import { en, ar } from './strings';
+
+  const help = document.querySelector<HTMLDetailsElement>('[data-zf-help]');
+  if (help) {
+    const s = help.closest<HTMLElement>('[data-zf]')?.dataset.lang === 'ar' ? ar : en;
+    const $ = <E extends HTMLElement>(sel: string) => help.querySelector<E>(sel);
+    const occ = $<HTMLSelectElement>('[data-zf-draft-occ]');
+    const tone = $<HTMLSelectElement>('[data-zf-draft-tone]');
+    const nameIn = $<HTMLInputElement>('[data-zf-draft-name]');
+    const out = $<HTMLElement>('[data-zf-draft-out]');
+    const text = $<HTMLTextAreaElement>('[data-zf-draft-text]');
+    const msg = $<HTMLElement>('[data-zf-draft-msg]');
+    let variant = 0;
+
+    // The name typed here, or the To field of the gift card when this box is empty.
+    const currentName = () =>
+      cleanName(nameIn?.value ?? '') || cleanName(document.querySelector<HTMLInputElement>('input[name="to"]')?.value ?? '');
+
+    const showDraft = () => {
+      const draft = draftFor(s.drafts, occ?.value ?? '', tone?.value ?? '', variant, currentName());
+      if (!draft || !out || !text || !msg) {
+        if (msg) msg.textContent = s.needName;
+        return;
+      }
+      text.value = draft;
+      out.hidden = false;
+      msg.textContent = s.written;
+    };
+
+    $('[data-zf-draft-write]')?.addEventListener('click', () => {
+      variant = 0;
+      showDraft();
+    });
+    $('[data-zf-draft-next]')?.addEventListener('click', () => {
+      variant += 1;
+      showDraft();
+    });
+    $('[data-zf-draft-use]')?.addEventListener('click', () => {
+      const field = document.querySelector<HTMLTextAreaElement>('textarea[name="message"]');
+      if (!field || !text || !msg || !text.value) return;
+      field.value = text.value.slice(0, CARD_LIMIT);
+      // Let checkout refresh the card preview and the character count.
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      msg.textContent = s.used;
+    });
+  }
+</script>
