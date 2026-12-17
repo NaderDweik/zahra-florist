@@ -1,0 +1,73 @@
+---
+// Appearance switch in the footer. The choice is remembered on this device; System follows the device setting.
+import type { Lang } from '../../site/content';
+import { THEME_CHOICES } from './logic';
+import { en, ar } from './strings';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+const options = THEME_CHOICES.map((id) => ({ id, label: s[id] }));
+---
+<fieldset class="zf-theme" data-zf-theme-set>
+  <legend class="zf-theme__lg">{s.legend}</legend>
+  <div class="zf-theme__opts">
+    {options.map((o) => (
+      <label class="zf-theme__opt">
+        <input type="radio" name="zf-theme" value={o.id} data-zf-theme-in />
+        <span>{o.label}</span>
+      </label>
+    ))}
+  </div>
+</fieldset>
+
+<style is:global>
+  .zf-theme { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 8px; }
+  .zf-theme__lg { font-size: 13px; color: #f6d5d1; padding: 0; margin-bottom: 6px; }
+  .zf-theme__opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .zf-theme__opt { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 6px 16px; border-radius: 999px; border: 1px solid rgba(253, 248, 245, 0.35); cursor: pointer; font-size: 14px; }
+  .zf-theme__opt input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+  .zf-theme__opt:has(input:checked) { background: #fdf8f5; color: #4f1e41; border-color: #fdf8f5; }
+  .zf-theme__opt:has(input:focus-visible) { outline: 3px solid #f6d5d1; outline-offset: 3px; }
+</style>
+
+<script>
+  import { THEME_KEY, parseTheme, resolveTheme, type ThemeChoice } from './logic';
+
+  const set = document.querySelector<HTMLElement>('[data-zf-theme-set]');
+  if (set) {
+    const radios = Array.from(set.querySelectorAll<HTMLInputElement>('[data-zf-theme-in]'));
+    const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const stored = (): ThemeChoice => {
+      try {
+        return parseTheme(window.localStorage.getItem(THEME_KEY));
+      } catch {
+        return 'system';
+      }
+    };
+    const apply = (choice: ThemeChoice) => {
+      const moon = resolveTheme(choice, systemDark.matches);
+      if (moon) document.documentElement.setAttribute('data-zf-theme', 'moon');
+      else document.documentElement.removeAttribute('data-zf-theme');
+    };
+
+    const current = stored();
+    radios.forEach((r) => { r.checked = r.value === current; });
+    apply(current);
+
+    radios.forEach((r) => {
+      r.addEventListener('change', () => {
+        const choice = parseTheme(r.value);
+        try {
+          window.localStorage.setItem(THEME_KEY, choice);
+        } catch {
+          /* storage unavailable: the choice lasts for this visit */
+        }
+        apply(choice);
+      });
+    });
+    systemDark.addEventListener('change', () => {
+      if (stored() === 'system') apply('system');
+    });
+  }
+</script>

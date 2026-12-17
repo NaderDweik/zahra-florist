@@ -67,19 +67,19 @@ const flowers = stems.map((st, i) => ({
   .zf .zf-mean__note { margin-top: 20px; }
   .zf-mean__label { font-size: 14px; font-weight: 600; color: var(--zf-mute); margin-bottom: 10px; }
   .zf-mean__list { display: grid; gap: 8px; }
-  .zf-mean__pick { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 16px; border-radius: 16px; border: 1px solid var(--zf-line); background: #fff; color: var(--zf-ink); font: inherit; font-size: 16px; text-align: start; cursor: pointer; transition: border-color 0.3s, background 0.3s, box-shadow 0.3s; }
+  .zf-mean__pick { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 16px; border-radius: 16px; border: 1px solid var(--zf-line); background: var(--zf-card); color: var(--zf-ink); font: inherit; font-size: 16px; text-align: start; cursor: pointer; transition: border-color 0.3s, background 0.3s, box-shadow 0.3s; }
   .zf-mean__pick:hover { border-color: var(--zf-plum); }
   .zf-mean__pick[aria-pressed='true'] { border-color: var(--zf-plum); background: var(--zf-blush-l); box-shadow: 0 0 0 1px var(--zf-plum); }
   .zf-mean__pick:focus-visible { outline: 3px solid var(--zf-green); outline-offset: 3px; }
   .zf-mean__sw { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(42, 26, 38, 0.14); }
-  .zf-mean__card { display: grid; gap: 12px; justify-items: start; background: #fff; border-radius: 22px; padding: clamp(20px, 3vw, 30px); box-shadow: 0 1px 0 var(--zf-line), 0 18px 40px -28px rgba(42, 26, 38, 0.35); }
+  .zf-mean__card { display: grid; gap: 12px; justify-items: start; background: var(--zf-card); border-radius: 22px; padding: clamp(20px, 3vw, 30px); box-shadow: 0 1px 0 var(--zf-line), 0 18px 40px -28px rgba(42, 26, 38, 0.35); }
   .zf-mean__card:not([hidden]) { animation: zf-in 0.5s var(--zf-ease) both; }
   .zf-mean__k { font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--zf-green); font-weight: 600; }
   .zf[data-lang='ar'] .zf-mean__k { font-size: 15px; letter-spacing: 0; text-transform: none; }
   .zf-mean__v { font-family: var(--zf-serif); font-size: 22px; line-height: 1.4; }
   .zf-mean__tags { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; }
   .zf-mean__tags li { padding: 6px 14px; border-radius: 999px; background: var(--zf-blush-l); font-size: 14px; }
-  .zf-mean__warn { width: 100%; font-size: 14px; padding: 10px 14px; border-radius: 12px; background: #fbeee0; color: #5c3210; }
+  .zf-mean__warn { width: 100%; font-size: 14px; padding: 10px 14px; border-radius: 12px; background: var(--zf-warn-bg); color: var(--zf-warn-ink); }
   .zf-mean__status { min-height: 1.5em; margin-top: 12px; font-size: 15px; color: var(--zf-green); }
   .zf-mean__note { margin-top: 20px; max-width: 640px; }
   @media (max-width: 900px) { .zf-mean__grid { grid-template-columns: 1fr; } }
