@@ -1,12 +1,13 @@
 // Bouquet care timer: expected vase life from the stems, the day count from delivery, and the day-by-day plan.
 // Pure functions, no DOM. Dates are calendar days in local time, never toISOString().
+import { DAY_MS, dayDate } from '../../site/dates';
+
+export { dayDate };
 
 export type Counts = Record<string, number>;
 export interface Range { low: number; high: number }
 export type Task = 'setup' | 'water' | 'top' | 'check';
 export type Phase = 'before' | 'active' | 'over';
-
-const DAY_MS = 86_400_000;
 
 // Typical days in water for each stem, as general guidance. Real life depends on the flowers and the home.
 export const VASE_DAYS: Record<string, Range> = {
@@ -30,18 +31,6 @@ export function vaseLife(bouquets: Counts[]): Range | null {
   if (ids.size === 0) return null;
   const ranges = [...ids].map((id) => VASE_DAYS[id]);
   return { low: Math.min(...ranges.map((r) => r.low)), high: Math.min(...ranges.map((r) => r.high)) };
-}
-
-/** Local midnight of an ISO calendar day (YYYY-MM-DD) plus some days, or null when the text is not a real date. */
-export function dayDate(iso: string, offset = 0): Date | null {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
-  if (!m) return null;
-  const y = Number(m[1]);
-  const mo = Number(m[2]) - 1;
-  const d = Number(m[3]);
-  const check = new Date(y, mo, d);
-  if (check.getFullYear() !== y || check.getMonth() !== mo || check.getDate() !== d) return null;
-  return new Date(y, mo, d + offset);
 }
 
 /** Day 1 is the start day. Zero or less means the bouquet has not arrived yet. */

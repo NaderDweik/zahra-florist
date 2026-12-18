@@ -1,0 +1,197 @@
+---
+// Important dates on the occasion shop: save a day, see the countdown and an early-order nudge.
+import type { Lang } from '../../site/content';
+import { MAX_DATES, NAME_MAX } from './logic';
+import { en, ar } from './strings';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+---
+<section class="zf-wrap zf-dates" aria-labelledby="zf-h-dates" data-zf-dates>
+  <header class="zf-dates__head">
+    <p class="zf-kicker">{s.kicker}</p>
+    <h2 class="zf-h2 zf-h2--sm" id="zf-h-dates">{s.title}</h2>
+    <p class="zf-lead">{s.intro}</p>
+  </header>
+
+  <form class="zf-dates__form" data-zf-dates-form novalidate>
+    <label class="zf-field">
+      <span class="zf-label">{s.nameLabel}</span>
+      <input type="text" name="label" maxlength={NAME_MAX} placeholder={s.namePh} autocomplete="off" aria-describedby="zf-d-err-name" data-zf-dates-name />
+      <span class="zf-err" id="zf-d-err-name" data-zf-dates-err="name" hidden>{s.errName}</span>
+    </label>
+    <label class="zf-field">
+      <span class="zf-label">{s.dateLabel}</span>
+      <input type="date" name="date" aria-describedby="zf-d-err-date" data-zf-dates-date />
+      <span class="zf-err" id="zf-d-err-date" data-zf-dates-err="date" hidden>{s.errDate}</span>
+    </label>
+    <button type="submit" class="zf-btn zf-btn--plum">{s.add}</button>
+  </form>
+
+  <p class="zf-hint zf-dates__status" data-zf-dates-status aria-live="polite"></p>
+  <ul class="zf-dates__list" data-zf-dates-list></ul>
+  <p class="zf-hint" data-zf-dates-empty hidden>{s.empty}</p>
+  <p class="zf-hint">{s.note}</p>
+</section>
+
+<style is:global>
+  .zf-dates { margin-top: clamp(56px, 8vw, 96px); padding-top: clamp(36px, 5vw, 56px); border-top: 1px solid var(--zf-line); }
+  .zf-dates__head { margin-bottom: 24px; max-width: 680px; }
+  .zf .zf-dates__head > * + * { margin-top: 12px; }
+  .zf-dates__form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 16px; align-items: end; padding: clamp(18px, 3vw, 26px); border-radius: 22px; background: var(--zf-card); box-shadow: 0 1px 0 var(--zf-line); }
+  .zf-dates__form input { min-height: 48px; }
+  .zf-dates__form .zf-btn { min-height: 48px; }
+  .zf .zf-dates__status { min-height: 1.5em; margin: 14px 0 6px; color: var(--zf-green); font-size: 15px; }
+  .zf-dates__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .zf-dates__item { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(200px, 1.4fr) auto; gap: 12px 20px; align-items: center; padding: 16px 18px; border-radius: 18px; background: var(--zf-card); box-shadow: 0 1px 0 var(--zf-line); }
+  .zf-dates__item[data-nudge='now'] { box-shadow: 0 0 0 2px var(--zf-plum); }
+  .zf-dates__name { font-family: var(--zf-serif); font-size: 20px; line-height: 1.3; overflow-wrap: anywhere; }
+  .zf-dates__date { font-size: 14px; color: var(--zf-mute); }
+  .zf-dates__days { font-weight: 600; color: var(--zf-plum); font-size: 15px; }
+  .zf-dates__nudge { font-size: 14px; color: var(--zf-ink); }
+  .zf-dates__acts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+  .zf-dates__acts .zf-btn { min-height: 44px; }
+  .zf-dates__del { min-width: 44px; padding-inline: 12px; font-size: 18px; }
+  @media (max-width: 760px) {
+    .zf-dates__form { grid-template-columns: 1fr; }
+    .zf-dates__item { grid-template-columns: 1fr; }
+    .zf-dates__acts { justify-content: flex-start; }
+  }
+</style>
+
+<script>
+  import { fill, type Lang } from '../../site/content';
+  import { dayDate, daysUntil } from '../../site/dates';
+  import { addDate, countdownFor, nextDate, nudgeFor, sanitizeDates, sortDates, type DateItem } from './logic';
+  import { en, ar } from './strings';
+
+  const root = document.querySelector<HTMLElement>('[data-zf-dates]');
+  if (root) {
+    const lang: Lang = root.closest<HTMLElement>('[data-zf]')?.dataset.lang === 'ar' ? 'ar' : 'en';
+    const s = lang === 'ar' ? ar : en;
+    const KEY = 'zahra-florist:dates';
+    const el = <E extends HTMLElement>(sel: string) => root.querySelector<E>(sel);
+    const form = el<HTMLFormElement>('[data-zf-dates-form]');
+    const nameIn = el<HTMLInputElement>('[data-zf-dates-name]');
+    const dateIn = el<HTMLInputElement>('[data-zf-dates-date]');
+    const status = el<HTMLElement>('[data-zf-dates-status]');
+    const list = el<HTMLUListElement>('[data-zf-dates-list]');
+    const empty = el<HTMLElement>('[data-zf-dates-empty]');
+
+    const read = (): DateItem[] => {
+      try {
+        return sanitizeDates(JSON.parse(window.localStorage.getItem(KEY) ?? 'null'));
+      } catch {
+        return [];
+      }
+    };
+    const write = (items: DateItem[]) => {
+      try {
+        window.localStorage.setItem(KEY, JSON.stringify(items));
+      } catch {
+        /* storage unavailable: the list still works for this visit */
+      }
+    };
+    let items = read();
+
+    const showError = (field: 'name' | 'date', on: boolean) => {
+      const input = field === 'name' ? nameIn : dateIn;
+      const err = el<HTMLElement>(`[data-zf-dates-err="${field}"]`);
+      if (err) err.hidden = !on;
+      input?.setAttribute('aria-invalid', String(on));
+    };
+
+    const countText = (days: number) => {
+      const key = countdownFor(days);
+      if (key === 'few' || key === 'many') return fill(s.countdown[key], { n: days });
+      return s.countdown[key];
+    };
+
+    const render = () => {
+      const now = new Date();
+      const sorted = sortDates(items.map((it) => ({ ...it, date: nextDate(it.date, now) })), now);
+      list?.replaceChildren(...sorted.map((it) => {
+        const days = daysUntil(it.date, now) ?? 0;
+        const nudge = nudgeFor(days);
+        const li = document.createElement('li');
+        li.className = 'zf-dates__item';
+        li.dataset.nudge = nudge;
+
+        const when = document.createElement('div');
+        const name = document.createElement('p');
+        name.className = 'zf-dates__name';
+        name.textContent = it.name;
+        const date = document.createElement('p');
+        date.className = 'zf-dates__date';
+        date.textContent = dayDate(it.date)?.toLocaleDateString(lang === 'ar' ? 'ar-JO-u-nu-latn' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) ?? '';
+        when.append(name, date);
+
+        const count = document.createElement('div');
+        const dayText = document.createElement('p');
+        dayText.className = 'zf-dates__days';
+        dayText.textContent = countText(days);
+        const nudgeEl = document.createElement('p');
+        nudgeEl.className = 'zf-dates__nudge';
+        nudgeEl.textContent = s.nudge[nudge];
+        count.append(dayText, nudgeEl);
+
+        const acts = document.createElement('div');
+        acts.className = 'zf-dates__acts';
+        if (nudge !== 'past') {
+          const choose = document.createElement('a');
+          choose.className = 'zf-btn zf-btn--line zf-btn--sm';
+          choose.href = '#/shop';
+          choose.textContent = s.choose;
+          acts.append(choose);
+        }
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'zf-btn zf-btn--line zf-btn--sm zf-dates__del';
+        del.dataset.zfDatesDel = it.id;
+        del.setAttribute('aria-label', fill(s.remove, { name: it.name }));
+        del.textContent = '×';
+        acts.append(del);
+
+        li.append(when, count, acts);
+        return li;
+      }));
+      if (empty) empty.hidden = items.length > 0;
+    };
+
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = `d${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+      const result = addDate(items, nameIn?.value ?? '', dateIn?.value ?? '', id);
+      showError('name', result.error === 'name');
+      showError('date', result.error === 'date');
+      if (result.error === 'full' && status) status.textContent = s.full;
+      if (result.error) {
+        const field = result.error === 'name' ? nameIn : dateIn;
+        if (result.error !== 'full') field?.focus();
+        return;
+      }
+      const saved = result.list[result.list.length - 1];
+      items = result.list;
+      write(items);
+      if (nameIn) nameIn.value = '';
+      if (dateIn) dateIn.value = '';
+      if (status) status.textContent = fill(s.saved, { name: saved.name });
+      render();
+      nameIn?.focus();
+    });
+
+    list?.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-zf-dates-del]');
+      if (!btn) return;
+      const gone = items.find((it) => it.id === btn.dataset.zfDatesDel);
+      items = items.filter((it) => it.id !== btn.dataset.zfDatesDel);
+      write(items);
+      if (status && gone) status.textContent = fill(s.removed, { name: gone.name });
+      render();
+      nameIn?.focus();
+    });
+
+    render();
+  }
+</script>
