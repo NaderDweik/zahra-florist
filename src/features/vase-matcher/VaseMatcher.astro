@@ -1,0 +1,146 @@
+---
+// Vase matcher under the builder: measure a vase, see how many stems it takes and how long they should be,
+// then set the bouquet builder to that many through the zf-fill-builder event that Site.astro listens for.
+import { stems, type Lang } from '../../site/content';
+import { HEIGHT_RANGE, OPENING_RANGE, FILLER_ID } from './logic';
+import { en, ar } from './strings';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+const flowers = stems.filter((st) => !st.filler && st.id !== FILLER_ID).map((st) => ({ id: st.id, name: st.name[lang] }));
+---
+<section class="zf-wrap zf-vase" aria-labelledby="zf-h-vase" data-zf-vase>
+  <header class="zf-vase__head">
+    <p class="zf-kicker">{s.kicker}</p>
+    <h2 class="zf-h2 zf-h2--sm" id="zf-h-vase">{s.title}</h2>
+    <p class="zf-lead">{s.lead}</p>
+  </header>
+
+  <form class="zf-vase__form" data-zf-vase-form novalidate>
+    <label class="zf-field">
+      <span class="zf-label">{s.heightLabel} ({s.unit})</span>
+      <input type="text" inputmode="decimal" name="height" dir="ltr" placeholder="30" autocomplete="off"
+        aria-describedby="zf-vase-hint zf-vase-err-h" data-zf-vase-h />
+      <span class="zf-err" id="zf-vase-err-h" data-zf-vase-err="h" hidden>{s.errHeight}</span>
+    </label>
+    <label class="zf-field">
+      <span class="zf-label">{s.openingLabel} ({s.unit})</span>
+      <input type="text" inputmode="decimal" name="opening" dir="ltr" placeholder="8" autocomplete="off"
+        aria-describedby="zf-vase-hint zf-vase-err-o" data-zf-vase-o />
+      <span class="zf-err" id="zf-vase-err-o" data-zf-vase-err="o" hidden>{s.errOpening}</span>
+    </label>
+    <label class="zf-field">
+      <span class="zf-label">{s.flowerLabel}</span>
+      <select name="flower" data-zf-vase-flower>
+        {flowers.map((f, i) => <option value={f.id} selected={i === 0}>{f.name}</option>)}
+      </select>
+    </label>
+    <p class="zf-hint zf-vase__hint" id="zf-vase-hint">{s.hint}</p>
+    <button type="submit" class="zf-btn zf-btn--plum">{s.check}</button>
+  </form>
+
+  <div class="zf-vase__result" data-zf-vase-result hidden>
+    <dl class="zf-vase__figs">
+      <div class="zf-vase__fig">
+        <dt>{s.stemsLabel}</dt>
+        <dd data-zf-vase-stems></dd>
+      </div>
+      <div class="zf-vase__fig">
+        <dt>{s.lengthLabel}</dt>
+        <dd data-zf-vase-length></dd>
+      </div>
+    </dl>
+    <p class="zf-vase__msg" data-zf-vase-msg aria-live="polite"></p>
+    <button type="button" class="zf-btn zf-btn--plum zf-btn--sm" data-zf-vase-use>{s.use}</button>
+    <p class="zf-hint" data-zf-vase-status aria-live="polite"></p>
+  </div>
+  <p class="zf-hint zf-vase__note">{s.note}</p>
+</section>
+
+<style is:global>
+  .zf-vase { margin-top: clamp(48px, 7vw, 88px); padding-top: clamp(36px, 5vw, 56px); border-top: 1px solid var(--zf-line); }
+  .zf-vase__head { margin-bottom: 24px; max-width: 680px; }
+  .zf .zf-vase__head > * + * { margin-top: 12px; }
+  .zf-vase__form { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; align-items: end; padding: clamp(18px, 3vw, 26px); border-radius: 22px; background: var(--zf-card); box-shadow: 0 1px 0 var(--zf-line); }
+  .zf-vase__form input, .zf-vase__form select { min-height: 48px; width: 100%; }
+  .zf .zf-vase__form input[type='text'], .zf .zf-vase__form select { border-color: var(--zf-mute); }
+  .zf-vase__form > .zf-btn { min-height: 48px; justify-self: start; }
+  .zf-vase__hint { grid-column: 1 / -1; margin: 0; }
+  .zf-vase__result { display: grid; gap: 14px; justify-items: start; margin-top: 22px; padding: clamp(18px, 3vw, 26px); border-radius: 22px; background: var(--zf-blush-l); }
+  .zf-vase__figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 0; width: 100%; }
+  .zf-vase__fig { padding: 14px 18px; border-radius: 18px; background: var(--zf-card); }
+  .zf-vase__fig dt { font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--zf-green); font-weight: 600; }
+  .zf[data-lang='ar'] .zf-vase__fig dt { letter-spacing: 0; text-transform: none; font-size: 15px; }
+  .zf-vase__fig dd { margin: 4px 0 0; font-family: var(--zf-serif); font-size: clamp(24px, 3vw, 30px); line-height: 1.2; }
+  .zf-vase__msg { font-size: 15px; min-height: 1.4em; }
+  .zf-vase__msg:empty { display: none; }
+  .zf .zf-vase__note { margin-top: 20px; max-width: 640px; }
+  .zf .zf-vase .zf-hint[data-zf-vase-status] { min-height: 1.4em; }
+  @media (max-width: 600px) { .zf-vase__form { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  import { fill, type Lang } from '../../site/content';
+  import { advise, HEIGHT_RANGE, OPENING_RANGE, mixFor, parseCm } from './logic';
+  import { en, ar } from './strings';
+
+  const root = document.querySelector<HTMLElement>('[data-zf-vase]');
+  if (root) {
+    const lang: Lang = root.closest<HTMLElement>('[data-zf]')?.dataset.lang === 'ar' ? 'ar' : 'en';
+    const s = lang === 'ar' ? ar : en;
+    const el = <E extends HTMLElement>(sel: string) => root.querySelector<E>(sel);
+    const form = el<HTMLFormElement>('[data-zf-vase-form]');
+    const hIn = el<HTMLInputElement>('[data-zf-vase-h]');
+    const oIn = el<HTMLInputElement>('[data-zf-vase-o]');
+    const flower = el<HTMLSelectElement>('[data-zf-vase-flower]');
+    const result = el<HTMLElement>('[data-zf-vase-result]');
+    const stemsOut = el<HTMLElement>('[data-zf-vase-stems]');
+    const lengthOut = el<HTMLElement>('[data-zf-vase-length]');
+    const msg = el<HTMLElement>('[data-zf-vase-msg]');
+    const useBtn = el<HTMLButtonElement>('[data-zf-vase-use]');
+    const status = el<HTMLElement>('[data-zf-vase-status]');
+    let stemCount = 0;
+
+    const setError = (field: 'h' | 'o', on: boolean) => {
+      const err = el<HTMLElement>(`[data-zf-vase-err="${field}"]`);
+      if (err) err.hidden = !on;
+      (field === 'h' ? hIn : oIn)?.setAttribute('aria-invalid', String(on));
+    };
+
+    const run = () => {
+      const h = parseCm(hIn?.value ?? '', HEIGHT_RANGE);
+      const o = parseCm(oIn?.value ?? '', OPENING_RANGE);
+      setError('h', h === null);
+      setError('o', o === null);
+      if (h === null || o === null) {
+        if (result) result.hidden = true;
+        return;
+      }
+      const v = advise(h, o);
+      stemCount = v.kind === 'ok' || v.kind === 'tooLarge' ? v.stems : 0;
+      if (stemsOut) stemsOut.textContent = String(v.stems);
+      if (lengthOut) lengthOut.textContent = fill(s.lengthValue, { low: v.low, high: v.high });
+      if (msg) {
+        msg.textContent = v.kind === 'tooNarrow' ? s.tooNarrow : v.kind === 'tooLarge' ? fill(s.tooLarge, { n: v.stems }) : '';
+      }
+      if (useBtn) useBtn.hidden = v.kind === 'tooNarrow';
+      if (status) status.textContent = '';
+      if (result) result.hidden = false;
+    };
+
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      run();
+    });
+    flower?.addEventListener('change', () => {
+      if (result && !result.hidden) run();
+    });
+    useBtn?.addEventListener('click', () => {
+      const detail = { counts: mixFor(stemCount, flower?.value ?? ''), added: 0, mode: 'set' };
+      // Site.astro replaces the builder draft with these counts and writes back how many stems it now holds.
+      root.dispatchEvent(new CustomEvent('zf-fill-builder', { detail, bubbles: true }));
+      if (status) status.textContent = fill(s.set, { n: detail.added });
+    });
+  }
+</script>
