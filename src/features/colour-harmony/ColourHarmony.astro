@@ -1,0 +1,185 @@
+---
+// Colour harmony helper under the builder: type a palette, pick how to match it, and add the suggested stems
+// to the bouquet builder through the zf-fill-builder event that Site.astro listens for.
+import type { Lang } from '../../site/content';
+import { RULES } from './logic';
+import { en, ar } from './strings';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+const rules = (Object.keys(RULES) as (keyof typeof RULES)[]).map((id) => ({ id, ...s.rules[id] }));
+---
+<section class="zf-wrap zf-harm" aria-labelledby="zf-h-harm" data-zf-harm>
+  <header class="zf-harm__head">
+    <p class="zf-kicker">{s.kicker}</p>
+    <h2 class="zf-h2 zf-h2--sm" id="zf-h-harm">{s.title}</h2>
+    <p class="zf-lead">{s.lead}</p>
+  </header>
+
+  <form class="zf-harm__form" data-zf-harm-form novalidate>
+    <label class="zf-field">
+      <span class="zf-label">{s.paletteLabel}</span>
+      <input type="text" name="palette" value={s.palettePh} placeholder={s.palettePh} dir="ltr" spellcheck="false" autocomplete="off"
+        aria-describedby="zf-harm-hint zf-harm-err" data-zf-harm-in />
+      <span class="zf-hint" id="zf-harm-hint">{s.paletteHint}</span>
+      <span class="zf-err" id="zf-harm-err" data-zf-harm-err aria-live="polite" hidden></span>
+    </label>
+
+    <fieldset class="zf-harm__rules">
+      <legend class="zf-label">{s.ruleLabel}</legend>
+      <div class="zf-harm__rule-list">
+        {rules.map((r, i) => (
+          <label class="zf-harm__rule">
+            <input type="radio" name="rule" value={r.id} checked={i === 0} data-zf-harm-rule />
+            <span class="zf-harm__rule-t">{r.t}</span>
+            <span class="zf-harm__rule-p">{r.p}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+
+    <div class="zf-harm__presets" role="group" aria-label={s.presetsLabel}>
+      {s.presets.map((p) => (
+        <button type="button" class="zf-chip" data-zf-harm-preset={p.v}>{p.t}</button>
+      ))}
+    </div>
+
+    <button type="submit" class="zf-btn zf-btn--plum">{s.check}</button>
+  </form>
+
+  <div class="zf-harm__result" data-zf-harm-result hidden>
+    <p class="zf-harm__status" data-zf-harm-status aria-live="polite"></p>
+    <ul class="zf-harm__list" data-zf-harm-list></ul>
+    <button type="button" class="zf-btn zf-btn--plum zf-btn--sm" data-zf-harm-add>{s.addToBuilder}</button>
+    <p class="zf-hint zf-harm__added" data-zf-harm-added aria-live="polite"></p>
+  </div>
+  <p class="zf-hint zf-harm__note">{s.note}</p>
+</section>
+
+<style is:global>
+  .zf-harm { margin-top: clamp(48px, 7vw, 88px); padding-top: clamp(36px, 5vw, 56px); border-top: 1px solid var(--zf-line); }
+  .zf-harm__head { margin-bottom: 24px; max-width: 680px; }
+  .zf .zf-harm__head > * + * { margin-top: 12px; }
+  .zf-harm__form { display: grid; gap: 18px; padding: clamp(18px, 3vw, 26px); border-radius: 22px; background: var(--zf-card); box-shadow: 0 1px 0 var(--zf-line); justify-items: start; }
+  .zf-harm__form .zf-field { width: 100%; }
+  .zf-harm__form input[type='text'] { min-height: 48px; width: 100%; }
+  .zf .zf-harm__form input[type='text'] { border-color: var(--zf-mute); }
+  .zf-harm__rules { border: 0; margin: 0; padding: 0; min-width: 0; width: 100%; }
+  .zf-harm__rules legend { padding: 0; margin-bottom: 10px; }
+  .zf-harm__rule-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+  .zf-harm__rule { position: relative; display: grid; gap: 2px; min-height: 56px; padding-block: 10px; padding-inline: 14px 44px; border-radius: 16px; border: 1px solid var(--zf-line); background: var(--zf-card); cursor: pointer; }
+  .zf-harm__rule input { position: absolute; inset-inline-end: 14px; top: 14px; width: 18px; height: 18px; margin: 0; accent-color: var(--zf-plum); }
+  .zf-harm__rule:has(input:checked) { border-color: var(--zf-plum); background: var(--zf-blush-l); box-shadow: 0 0 0 1px var(--zf-plum); }
+  .zf-harm__rule:has(input:focus-visible) { outline: 3px solid var(--zf-green); outline-offset: 3px; }
+  .zf-harm__rule { border-color: var(--zf-mute); }
+  .zf-harm__rule-t { font-weight: 600; }
+  .zf-harm__rule-p { font-size: 14px; color: var(--zf-mute); }
+  .zf-harm__presets { display: flex; flex-wrap: wrap; gap: 8px; }
+  .zf-harm__presets .zf-chip { min-height: 44px; border-color: var(--zf-mute); }
+  .zf-harm__form > .zf-btn { min-height: 48px; }
+  .zf-harm__result { display: grid; gap: 14px; justify-items: start; margin-top: 22px; }
+  .zf-harm__status { font-size: 16px; color: var(--zf-green); min-height: 1.5em; }
+  .zf-harm__list { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+  .zf-harm__item { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 14px; border-radius: 16px; background: var(--zf-card); box-shadow: 0 1px 0 var(--zf-line); }
+  .zf-harm__sw { flex: none; width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(42, 26, 38, 0.18); }
+  .zf-harm__txt { display: grid; gap: 2px; }
+  .zf-harm__name { font-weight: 600; }
+  .zf-harm__why { font-size: 13px; color: var(--zf-mute); }
+  .zf .zf-harm__added { min-height: 1.4em; }
+  .zf .zf-harm__note { margin-top: 20px; max-width: 640px; }
+</style>
+
+<script>
+  import { fill, type Lang } from '../../site/content';
+  import { harmonise, parsePalette, suggestCounts, type Match, type Rule } from './logic';
+  import { en, ar } from './strings';
+
+  const root = document.querySelector<HTMLElement>('[data-zf-harm]');
+  if (root) {
+    const lang: Lang = root.closest<HTMLElement>('[data-zf]')?.dataset.lang === 'ar' ? 'ar' : 'en';
+    const s = lang === 'ar' ? ar : en;
+    const el = <E extends HTMLElement>(sel: string) => root.querySelector<E>(sel);
+    const form = el<HTMLFormElement>('[data-zf-harm-form]');
+    const input = el<HTMLInputElement>('[data-zf-harm-in]');
+    const err = el<HTMLElement>('[data-zf-harm-err]');
+    const result = el<HTMLElement>('[data-zf-harm-result]');
+    const status = el<HTMLElement>('[data-zf-harm-status]');
+    const list = el<HTMLUListElement>('[data-zf-harm-list]');
+    const addBtn = el<HTMLButtonElement>('[data-zf-harm-add]');
+    const added = el<HTMLElement>('[data-zf-harm-added]');
+    let suggestion: Record<string, number> = {};
+
+    const ruleChosen = (): Rule => {
+      const checked = root.querySelector<HTMLInputElement>('[data-zf-harm-rule]:checked');
+      return (checked?.value ?? 'similar') as Rule;
+    };
+
+    const showError = (message: string | null) => {
+      if (err) {
+        err.textContent = message ?? '';
+        err.hidden = message === null;
+      }
+      input?.setAttribute('aria-invalid', String(message !== null));
+    };
+
+    const render = (matches: Match[]) => {
+      const flowers = matches.filter((m) => !m.neutral).length;
+      if (status) status.textContent = flowers === 0 ? s.summaryNeutralOnly : fill(s.summary, { n: flowers });
+      list?.replaceChildren(...matches.map((m) => {
+        const li = document.createElement('li');
+        li.className = 'zf-harm__item';
+        const sw = document.createElement('span');
+        sw.className = 'zf-harm__sw';
+        sw.style.background = m.stem.color;
+        sw.setAttribute('aria-hidden', 'true');
+        const txt = document.createElement('span');
+        txt.className = 'zf-harm__txt';
+        const name = document.createElement('span');
+        name.className = 'zf-harm__name';
+        name.textContent = m.stem.name[lang];
+        const why = document.createElement('span');
+        why.className = 'zf-harm__why';
+        why.textContent = m.neutral ? s.neutral : s.match;
+        txt.append(name, why);
+        li.append(sw, txt);
+        return li;
+      }));
+      suggestion = suggestCounts(matches);
+      if (added) added.textContent = '';
+      if (result) result.hidden = false;
+    };
+
+    const run = () => {
+      const parsed = parsePalette(input?.value ?? '');
+      if (!parsed.ok) {
+        showError(s.paletteErr[parsed.reason]);
+        if (result) result.hidden = true;
+        return;
+      }
+      showError(null);
+      render(harmonise(parsed.colours, ruleChosen()));
+    };
+
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      run();
+    });
+    root.querySelectorAll<HTMLInputElement>('[data-zf-harm-rule]').forEach((r) => r.addEventListener('change', run));
+    root.querySelectorAll<HTMLButtonElement>('[data-zf-harm-preset]').forEach((b) =>
+      b.addEventListener('click', () => {
+        if (input) input.value = b.dataset.zfHarmPreset ?? '';
+        run();
+        input?.focus();
+      }),
+    );
+    addBtn?.addEventListener('click', () => {
+      const detail = { counts: suggestion, added: 0 };
+      // Site.astro adds the counts to the bouquet builder and writes back how many stems fitted.
+      root.dispatchEvent(new CustomEvent('zf-fill-builder', { detail, bubbles: true }));
+      if (added) added.textContent = detail.added > 0 ? fill(s.added, { n: detail.added }) : s.full;
+    });
+
+    run();
+  }
+</script>
