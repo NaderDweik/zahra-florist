@@ -1,0 +1,73 @@
+---
+// Pets at home: the warning list for cats and dogs, under the occasion shop. The filter that hides toxic bouquets
+// is a toggle above the shop grid, wired in Site.astro. This section needs no script.
+import { WARNINGS, type Level } from './logic';
+import type { Lang } from '../../site/content';
+import { en, ar } from './strings';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+const rows = WARNINGS.map((w) => ({ id: w.id, name: w.name[lang], note: w.note[lang], cat: w.cat, dog: w.dog }));
+const tone = (l: Level) => (l === 'avoid' ? 'is-avoid' : l === 'check' ? 'is-check' : 'is-low');
+---
+<section class="zf-wrap zf-pet" aria-labelledby="zf-h-pet" data-zf-pet>
+  <header class="zf-pet__head">
+    <p class="zf-kicker">{s.kicker}</p>
+    <h2 class="zf-h2 zf-h2--sm" id="zf-h-pet">{s.title}</h2>
+    <p class="zf-lead">{s.lead}</p>
+  </header>
+
+  <p class="zf-pet__call" role="note">{s.call}</p>
+
+  <div class="zf-pet__cols">
+    {([['cat', s.catsTitle], ['dog', s.dogsTitle]] as const).map(([pet, title]) => (
+      <section class="zf-pet__col" aria-labelledby={`zf-h-pet-${pet}`}>
+        <h3 class="zf-h3" id={`zf-h-pet-${pet}`}>{title}</h3>
+        <ul class="zf-pet__list">
+          {rows.map((r) => {
+            const level = pet === 'cat' ? r.cat : r.dog;
+            return (
+              <li class={`zf-pet__item ${tone(level)}`}>
+                <div class="zf-pet__top">
+                  <span class="zf-pet__name">{r.name}</span>
+                  <span class="zf-pet__badge">{s.level[level]}</span>
+                </div>
+                <p class="zf-pet__note">{r.note}</p>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ))}
+  </div>
+
+  <p class="zf-hint zf-pet__disclaimer">{s.disclaimer}</p>
+</section>
+
+<style is:global>
+  .zf-pet { margin-top: clamp(56px, 8vw, 96px); padding-top: clamp(36px, 5vw, 56px); border-top: 1px solid var(--zf-line); }
+  .zf-pet__head { margin-bottom: 22px; max-width: 680px; }
+  .zf .zf-pet__head > * + * { margin-top: 12px; }
+  .zf-pet__call { padding: 14px 18px; border-radius: 16px; background: var(--zf-warn-bg); color: var(--zf-warn-ink); font-size: 16px; max-width: 760px; }
+  .zf-pet__cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-top: 22px; }
+  .zf-pet__col { display: grid; gap: 12px; align-content: start; }
+  .zf-pet__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .zf-pet__item { display: grid; gap: 6px; padding: 14px 16px; border-radius: 16px; background: var(--zf-card); box-shadow: 0 1px 0 var(--zf-line); border-inline-start: 4px solid var(--zf-line); }
+  .zf-pet__item.is-avoid { border-inline-start-color: var(--zf-plum); }
+  .zf-pet__item.is-check { border-inline-start-color: var(--zf-warn-ink); }
+  .zf-pet__item.is-low { border-inline-start-color: var(--zf-green); }
+  .zf-pet__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+  .zf-pet__name { font-weight: 600; }
+  .zf-pet__badge { font-size: 13px; padding: 3px 10px; border-radius: 999px; background: var(--zf-blush-l); }
+  .zf-pet__item.is-avoid .zf-pet__badge { background: var(--zf-btn); color: #fff; }
+  .zf-pet__note { font-size: 14px; color: var(--zf-ink); }
+  .zf .zf-pet__disclaimer { margin-top: 18px; max-width: 760px; }
+  .zf-pet-toggle { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 10px 0 0; }
+  .zf-pet-toggle label { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding-block: 8px; padding-inline: 44px 16px; border-radius: 999px; border: 1px solid var(--zf-line); background: var(--zf-card); cursor: pointer; font-size: 15px; }
+  .zf-pet-toggle input { position: absolute; inset-inline-start: 14px; top: 50%; translate: 0 -50%; width: 18px; height: 18px; margin: 0; accent-color: var(--zf-plum); }
+  .zf-pet-toggle label { border-color: var(--zf-mute); }
+  .zf-pet-toggle label:has(input:checked) { border-color: var(--zf-plum); background: var(--zf-blush-l); }
+  .zf-pet-toggle label:has(input:focus-visible) { outline: 3px solid var(--zf-green); outline-offset: 3px; }
+  .zf-card__pet { font-size: 13px; padding: 6px 10px; border-radius: 10px; background: var(--zf-warn-bg); color: var(--zf-warn-ink); }
+</style>
