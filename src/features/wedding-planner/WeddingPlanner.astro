@@ -1,0 +1,226 @@
+---
+// Wedding flower planner: the form and the full list. The bridal bouquet can be sent to the bouquet builder
+// through the zf-fill-builder event that Site.astro listens for. Plans are kept on this device.
+import { LIMITS, RECIPES } from './logic';
+import type { Lang } from '../../site/content';
+import { en, ar } from './strings';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+const defaults = { tables: 10, bridesmaids: 4, buttonholes: 6 };
+---
+<section class="zf-wrap zf-wplan" aria-labelledby="zf-h-wedding" data-zf-wplan>
+  <form class="zf-wplan__form" data-zf-wplan-form novalidate>
+    <label class="zf-field">
+      <span class="zf-label">{s.tablesLabel}</span>
+      <input type="text" inputmode="numeric" value={String(defaults.tables)} dir="ltr" autocomplete="off" aria-describedby="zf-wp-err-t" data-zf-wplan-in="tables" />
+      <span class="zf-err" id="zf-wp-err-t" data-zf-wplan-err="tables" hidden>{s.errCount.replace('{max}', String(LIMITS.tables))}</span>
+    </label>
+    <label class="zf-field">
+      <span class="zf-label">{s.bridesmaidsLabel}</span>
+      <input type="text" inputmode="numeric" value={String(defaults.bridesmaids)} dir="ltr" autocomplete="off" aria-describedby="zf-wp-err-b" data-zf-wplan-in="bridesmaids" />
+      <span class="zf-err" id="zf-wp-err-b" data-zf-wplan-err="bridesmaids" hidden>{s.errCount.replace('{max}', String(LIMITS.bridesmaids))}</span>
+    </label>
+    <label class="zf-field">
+      <span class="zf-label">{s.buttonholesLabel}</span>
+      <input type="text" inputmode="numeric" value={String(defaults.buttonholes)} dir="ltr" autocomplete="off" aria-describedby="zf-wp-err-h" data-zf-wplan-in="buttonholes" />
+      <span class="zf-err" id="zf-wp-err-h" data-zf-wplan-err="buttonholes" hidden>{s.errCount.replace('{max}', String(LIMITS.buttonholes))}</span>
+    </label>
+    <label class="zf-field">
+      <span class="zf-label">{s.budgetLabel}</span>
+      <input type="text" inputmode="decimal" placeholder={s.budgetPh} dir="ltr" autocomplete="off" aria-describedby="zf-wp-err-m" data-zf-wplan-in="budget" />
+      <span class="zf-err" id="zf-wp-err-m" data-zf-wplan-err="budget" hidden>{s.errBudget}</span>
+    </label>
+    <button type="submit" class="zf-btn zf-btn--plum">{s.check}</button>
+  </form>
+
+  <div class="zf-wplan__result" data-zf-wplan-result hidden>
+    <h2 class="zf-h3">{s.items}</h2>
+    <ul class="zf-wplan__list" data-zf-wplan-items></ul>
+    <p class="zf-wplan__total"><span>{s.total}</span> <strong data-zf-wplan-total></strong></p>
+    <p class="zf-wplan__total"><span>{s.totalOrder}</span> <strong data-zf-wplan-order-cost></strong></p>
+    <p class="zf-wplan__budget" data-zf-wplan-budget aria-live="polite"></p>
+
+    <h2 class="zf-h3">{s.order.replace('{pct}', '10')}</h2>
+    <ul class="zf-wplan__list zf-wplan__list--order" data-zf-wplan-order></ul>
+    <p class="zf-wplan__count" data-zf-wplan-count></p>
+
+    <div class="zf-wplan__send">
+      <button type="button" class="zf-btn zf-btn--line zf-btn--sm" data-zf-wplan-send>{s.send}</button>
+      <p class="zf-hint" data-zf-wplan-status aria-live="polite"></p>
+      <a class="zf-link zf-link--sm" href="#/build" data-zf-wplan-builder hidden>{s.openBuilder}</a>
+    </div>
+  </div>
+  <p class="zf-hint zf-wplan__note">{s.note}</p>
+  <p class="zf-hint">{s.saved}</p>
+</section>
+
+<style is:global>
+  .zf-wplan { margin-top: 22px; }
+  .zf .zf-wrap-link { margin-top: 14px; }
+  .zf-wplan__form { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; align-items: end; padding: clamp(18px, 3vw, 26px); border-radius: 22px; background: var(--zf-card); box-shadow: 0 1px 0 var(--zf-line); }
+  .zf-wplan__form input { min-height: 48px; width: 100%; }
+  .zf .zf-wplan__form input[type='text'] { border-color: var(--zf-mute); }
+  .zf-wplan__form > .zf-btn { min-height: 48px; justify-self: start; }
+  .zf-wplan__result { display: grid; gap: 14px; margin-top: 26px; padding: clamp(18px, 3vw, 28px); border-radius: 22px; background: var(--zf-blush-l); }
+  .zf-wplan__result > .zf-h3 { margin-top: 6px; }
+  .zf-wplan__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .zf-wplan__list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 12px 16px; border-radius: 16px; background: var(--zf-card); }
+  .zf-wplan__list .zf-wplan__sub { font-size: 14px; color: var(--zf-mute); }
+  .zf-wplan__total { font-size: 17px; }
+  .zf-wplan__total span { color: var(--zf-mute); }
+  .zf-wplan__budget { font-size: 16px; color: var(--zf-green); min-height: 1.5em; margin: 0; }
+  .zf-wplan__budget[data-state='over'] { color: var(--zf-warn-ink); }
+  .zf-wplan__count { font-size: 15px; color: var(--zf-mute); margin: 0; }
+  .zf-wplan__send { display: grid; gap: 8px; justify-items: start; margin-top: 6px; }
+  .zf-wplan__send .zf-btn { min-height: 44px; }
+  .zf .zf-wplan__note { margin-top: 18px; max-width: 680px; }
+  @media (max-width: 600px) { .zf-wplan__form { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  import { fill, fmtJod, stems, type Lang } from '../../site/content';
+  import { budgetCheck, LIMITS, parseBudget, parseCount, planFor, RECIPES, type Item, type Plan } from './logic';
+  import { en, ar } from './strings';
+
+  const root = document.querySelector<HTMLElement>('[data-zf-wplan]');
+  if (root) {
+    const lang: Lang = root.closest<HTMLElement>('[data-zf]')?.dataset.lang === 'ar' ? 'ar' : 'en';
+    const s = lang === 'ar' ? ar : en;
+    const KEY = 'zahra-florist:wedding';
+    const el = <E extends HTMLElement>(sel: string) => root.querySelector<E>(sel);
+    const form = el<HTMLFormElement>('[data-zf-wplan-form]');
+    const result = el<HTMLElement>('[data-zf-wplan-result]');
+    const items = el<HTMLUListElement>('[data-zf-wplan-items]');
+    const total = el<HTMLElement>('[data-zf-wplan-total]');
+    const orderCost = el<HTMLElement>('[data-zf-wplan-order-cost]');
+    const budgetOut = el<HTMLElement>('[data-zf-wplan-budget]');
+    const order = el<HTMLUListElement>('[data-zf-wplan-order]');
+    const count = el<HTMLElement>('[data-zf-wplan-count]');
+    const sendBtn = el<HTMLButtonElement>('[data-zf-wplan-send]');
+    const status = el<HTMLElement>('[data-zf-wplan-status]');
+    const builderLink = el<HTMLAnchorElement>('[data-zf-wplan-builder]');
+    const input = (k: string) => root.querySelector<HTMLInputElement>(`[data-zf-wplan-in="${k}"]`);
+    const showErr = (k: string, message: string | null) => {
+      const err = root.querySelector<HTMLElement>(`[data-zf-wplan-err="${k}"]`);
+      if (err) {
+        err.hidden = message === null;
+        if (message) err.textContent = message;
+      }
+      input(k)?.setAttribute('aria-invalid', String(message !== null));
+    };
+
+    const save = (plan: Plan) => {
+      try {
+        window.localStorage.setItem(KEY, JSON.stringify(plan));
+      } catch {
+        /* storage unavailable: the plan still works for this visit */
+      }
+    };
+    const read = (): Partial<Plan> => {
+      try {
+        const raw = JSON.parse(window.localStorage.getItem(KEY) ?? 'null') as Record<string, unknown> | null;
+        if (!raw || typeof raw !== 'object') return {};
+        const pick = (v: unknown, max: number) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= max ? v : undefined);
+        const budget = typeof raw.budget === 'number' && raw.budget >= 0 && raw.budget <= LIMITS.budget ? raw.budget : null;
+        return { tables: pick(raw.tables, LIMITS.tables), bridesmaids: pick(raw.bridesmaids, LIMITS.bridesmaids), buttonholes: pick(raw.buttonholes, LIMITS.buttonholes), budget };
+      } catch {
+        return {};
+      }
+    };
+
+    const itemName = (item: Item) => s.itemNames[item];
+
+    const render = (plan: Plan) => {
+      const r = planFor(plan);
+      items?.replaceChildren(...r.lines.map((l) => {
+        const li = document.createElement('li');
+        const left = document.createElement('span');
+        left.textContent = `${l.qty} × ${itemName(l.item)}`;
+        const sub = document.createElement('span');
+        sub.className = 'zf-wplan__sub';
+        sub.textContent = `${fill(s.each, { n: l.stemsEach })} · ${fmtJod(l.cost, lang)}`;
+        li.append(left, sub);
+        return li;
+      }));
+      if (total) total.textContent = fmtJod(r.total, lang);
+
+      if (orderCost) orderCost.textContent = fmtJod(r.orderCost, lang);
+      const check = budgetCheck(plan);
+      let message = '';
+      if (budgetOut) {
+        budgetOut.dataset.state = 'ok';
+        if (check.kind === 'within') message = fill(s.within, { left: fmtJod(check.left, lang) });
+        if (check.kind === 'over') {
+          budgetOut.dataset.state = 'over';
+          const fit = check.tablesThatFit === null
+            ? s.tooMuch
+            : check.tablesThatFit > 0 ? fill(s.fitTables, { n: check.tablesThatFit }) : s.noTables;
+          message = `${fill(s.over, { by: fmtJod(check.by, lang) })} ${fit}`;
+        }
+        budgetOut.textContent = message;
+      }
+
+      order?.replaceChildren(...Object.entries(r.order).map(([id, n]) => {
+        const li = document.createElement('li');
+        const name = document.createElement('span');
+        name.textContent = stems.find((st) => st.id === id)?.name[lang] ?? id;
+        const qty = document.createElement('span');
+        qty.textContent = String(n);
+        li.append(name, qty);
+        return li;
+      }));
+      if (count) count.textContent = fill(s.orderTotal, { n: r.orderCount });
+      if (result) result.hidden = false;
+    };
+
+    const run = (): Plan | null => {
+      const tables = parseCount(input('tables')?.value ?? '', LIMITS.tables);
+      const bridesmaids = parseCount(input('bridesmaids')?.value ?? '', LIMITS.bridesmaids);
+      const buttonholes = parseCount(input('buttonholes')?.value ?? '', LIMITS.buttonholes);
+      const b = parseBudget(input('budget')?.value ?? '', LIMITS.budget);
+      showErr('tables', tables === null ? fill(s.errCount, { max: LIMITS.tables }) : null);
+      showErr('bridesmaids', bridesmaids === null ? fill(s.errCount, { max: LIMITS.bridesmaids }) : null);
+      showErr('buttonholes', buttonholes === null ? fill(s.errCount, { max: LIMITS.buttonholes }) : null);
+      showErr('budget', b.ok ? null : s.errBudget);
+      if (tables === null || bridesmaids === null || buttonholes === null || !b.ok) {
+        if (result) result.hidden = true;
+        return null;
+      }
+      const plan: Plan = { tables, bridesmaids, buttonholes, budget: b.value };
+      save(plan);
+      render(plan);
+      return plan;
+    };
+
+    // Restore the last plan, or the example one, before the first run.
+    const saved = read();
+    const restore: Record<string, string> = {
+      tables: String(saved.tables ?? 10),
+      bridesmaids: String(saved.bridesmaids ?? 4),
+      buttonholes: String(saved.buttonholes ?? 6),
+      budget: saved.budget == null ? '' : String(saved.budget),
+    };
+    for (const [k, v] of Object.entries(restore)) {
+      const i = input(k);
+      if (i) i.value = v;
+    }
+
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      run();
+    });
+    root.querySelectorAll<HTMLInputElement>('[data-zf-wplan-in]').forEach((i) => i.addEventListener('change', run));
+
+    sendBtn?.addEventListener('click', () => {
+      const detail = { counts: RECIPES.bridal, added: 0, mode: 'set' };
+      // Site.astro sets the bouquet builder to this recipe and writes back how many stems it now holds.
+      root.dispatchEvent(new CustomEvent('zf-fill-builder', { detail, bubbles: true }));
+      if (status) status.textContent = fill(s.sent, { n: detail.added });
+      if (builderLink) builderLink.hidden = false;
+    });
+
+    run();
+  }
+</script>

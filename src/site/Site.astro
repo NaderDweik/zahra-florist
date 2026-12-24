@@ -22,6 +22,8 @@ import CompareBouquets from '../features/compare-bouquets/CompareBouquets.astro'
 import { en as cmpEn, ar as cmpAr } from '../features/compare-bouquets/strings';
 import PetSafe from '../features/pet-safe/PetSafe.astro';
 import { en as petEn, ar as petAr } from '../features/pet-safe/strings';
+import WeddingPlanner from '../features/wedding-planner/WeddingPlanner.astro';
+import { en as wedEn, ar as wedAr } from '../features/wedding-planner/strings';
 import { isPetSafe, worstLevel } from '../features/pet-safe/logic';
 import { en as careEn, ar as careAr } from '../features/vase-life/strings';
 import { photosFor, type DemoPhoto } from '../photo';
@@ -41,6 +43,7 @@ const photoSlot: Record<string, string> = {
   'pink-peony': 'bouquet-peony', 'bridal-white': 'bouquet-bridal', 'garden-mix': 'bouquet-garden', 'blush-dozen': 'bouquet-blush',
 };
 const petT = isAr ? petAr : petEn;
+const wedT = isAr ? wedAr : wedEn;
 const shopItems = arrangements.map((a) => ({
   ...a,
   label: nm(a.name),
@@ -215,6 +218,7 @@ const heroNote = isAr ? 'الباقة تُرسم حسب اختيارك' : 'The b
         <p class="zf-kicker" data-zf-rv>{t.shop.kicker}</p>
         <h1 class="zf-h1" id="zf-h-shop" tabindex="-1" data-zf-rv>{t.shop.title}</h1>
         <p class="zf-lead" data-zf-rv>{t.shop.lead}</p>
+        <p class="zf-wrap-link" data-zf-rv><a class="zf-link" href="#/wedding">{wedT.link}</a></p>
       </header>
 
       <div class="zf-wrap zf-toolbar" data-zf-rv>
@@ -547,6 +551,16 @@ const heroNote = isAr ? 'الباقة تُرسم حسب اختيارك' : 'The b
     </section>
 
     <!-- ================= 404 ================= -->
+    <!-- ================= WEDDING ================= -->
+    <section class="zf-view" data-view="wedding" aria-labelledby="zf-h-wedding" hidden>
+      <header class="zf-wrap zf-phead">
+        <p class="zf-kicker" data-zf-rv>{wedT.kicker}</p>
+        <h1 class="zf-h1" id="zf-h-wedding" tabindex="-1" data-zf-rv>{wedT.title}</h1>
+        <p class="zf-lead" data-zf-rv>{wedT.lead}</p>
+      </header>
+      <WeddingPlanner lang={lang} />
+    </section>
+
     <section class="zf-view zf-missing" data-view="missing" aria-labelledby="zf-h-missing" hidden>
       <div class="zf-wrap zf-missing__card">
         <p class="zf-kicker">{t.missing.kicker}</p>
@@ -598,6 +612,7 @@ const heroNote = isAr ? 'الباقة تُرسم حسب اختيارك' : 'The b
           <li><a href="#/build" data-zf-jump=".zf-vase">{vaseT.footer}</a></li>
           <li><a href="#/shop" data-zf-jump=".zf-cmp">{cmpT.footer}</a></li>
           <li><a href="#/shop" data-zf-jump=".zf-pet">{petT.footer}</a></li>
+          <li><a href="#/wedding">{wedT.footer}</a></li>
         </ul>
       </div>
       <div>
