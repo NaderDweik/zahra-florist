@@ -25,6 +25,7 @@ export const meta: DemoMeta = {
       'Gift card with 160-character limit and live preview',
       'Cart, checkout and order confirmation, saved on the device',
       'Wedding planner: tables, party and budget to a full list',
+      'Comfort settings: text size, stronger contrast, a plain font and reduced motion',
     ],
     ar: [
       'منشئ باقات مع معاينة حيّة متعددة الطبقات',
@@ -33,12 +34,13 @@ export const meta: DemoMeta = {
       'بطاقة هدية بحد 160 حرفاً ومعاينة مباشرة',
       'سلة وإتمام طلب وتأكيد، محفوظة على الجهاز',
       'مخطط الأعراس: الطاولات والوصيفات والميزانية إلى قائمة كاملة',
+      'إعدادات الراحة: حجم النص وتباين أقوى وخط بسيط وحركة أقل',
     ],
   },
-  views: ['', 'shop', 'build', 'cart', 'checkout', 'order', 'wedding'],
+  views: ['', 'shop', 'build', 'cart', 'checkout', 'order', 'wedding', 'comfort'],
   pages: {
-    en: ['Home', 'Occasion shop', 'Bouquet builder', 'Cart', 'Checkout', 'Order', 'Wedding planner'],
-    ar: ['الرئيسية', 'متجر المناسبات', 'منشئ الباقات', 'السلة', 'إتمام الطلب', 'الطلب', 'مخطط الأعراس'],
+    en: ['Home', 'Occasion shop', 'Bouquet builder', 'Cart', 'Checkout', 'Order', 'Wedding planner', 'Comfort settings'],
+    ar: ['الرئيسية', 'متجر المناسبات', 'منشئ الباقات', 'السلة', 'إتمام الطلب', 'الطلب', 'مخطط الأعراس', 'إعدادات الراحة'],
   },
   palette: [
     { name: { en: 'Mulberry plum', ar: 'توت بري برقوقي' }, hex: '#6a2a57' },

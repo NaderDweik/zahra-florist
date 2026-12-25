@@ -1,0 +1,91 @@
+---
+import type { Lang } from '../../types';
+import { en, ar } from './strings';
+import { SIZES } from './logic';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+---
+<section class="zf-view kt-view" data-view="comfort" aria-labelledby="kt-h-comfort" hidden>
+  <form class="zf-wrap" data-kt-comfort data-copy={JSON.stringify({ saved: s.saved, unsaved: s.unsaved, wasReset: s.wasReset })}>
+    <p class="zf-kicker">{s.kicker}</p>
+    <h1 class="zf-h1" id="kt-h-comfort" tabindex="-1">{s.title}</h1>
+    <p class="kt-lead">{s.lead}</p>
+    <div class="kt-grid">
+      <fieldset class="kt-card">
+        <legend>{s.size}</legend>
+        {SIZES.map((z) => <label class="kt-choice"><input type="radio" name="size" value={z} checked={z === 'normal'} /> <span>{s.sizes[z]}</span></label>)}
+      </fieldset>
+      <fieldset class="kt-card">
+        <legend>{s.more}</legend>
+        {(['contrast', 'font', 'motion'] as const).map((k) => <label class="kt-choice"><input type="checkbox" name={k} /> <span>{s[k]}</span></label>)}
+      </fieldset>
+    </div>
+    <p class="kt-status" role="status" data-kt-status></p>
+    <button class="zf-btn zf-btn--line" type="reset">{s.reset}</button>
+  </form>
+</section>
+
+<script>
+  import { attributesFor, DEFAULTS, parseComfort, SIZES, STORE_KEY, type Comfort, type Size } from './logic';
+
+  const apply = (c: Comfort) => {
+    for (const [name, value] of Object.entries(attributesFor(c))) {
+      if (value === null) document.documentElement.removeAttribute(name);
+      else document.documentElement.setAttribute(name, value);
+    }
+  };
+  const read = () => {
+    try { return parseComfort(localStorage.getItem(STORE_KEY)); } catch { return { ...DEFAULTS }; }
+  };
+  const form = document.querySelector<HTMLFormElement>('[data-kt-comfort]');
+  apply(read());
+  if (form) {
+    const copy = JSON.parse(form.dataset.copy ?? '{}') as Record<'saved' | 'unsaved' | 'wasReset', string>;
+    const status = form.querySelector<HTMLElement>('[data-kt-status]');
+    const box = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
+    const fill = (c: Comfort) => {
+      form.querySelectorAll<HTMLInputElement>('[name="size"]').forEach((r) => { r.checked = r.value === c.size; });
+      box('contrast').checked = c.contrast;
+      box('font').checked = c.font;
+      box('motion').checked = c.motion;
+    };
+    const save = (c: Comfort) => {
+      apply(c);
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(c)); return true; } catch { return false; }
+    };
+    fill(read());
+    form.addEventListener('submit', (e) => e.preventDefault());
+    form.addEventListener('change', () => {
+      const size = new FormData(form).get('size') as Size;
+      const ok = save({ size: SIZES.includes(size) ? size : 'normal', contrast: box('contrast').checked, font: box('font').checked, motion: box('motion').checked });
+      if (status) status.textContent = ok ? copy.saved : copy.unsaved;
+    });
+    form.addEventListener('reset', (e) => {
+      e.preventDefault();
+      fill(DEFAULTS);
+      save({ ...DEFAULTS });
+      if (status) status.textContent = copy.wasReset;
+    });
+    // a change made in another tab shows here too
+    window.addEventListener('storage', (e) => {
+      if (e.key !== STORE_KEY && e.key !== null) return;
+      apply(read());
+      fill(read());
+    });
+  }
+</script>
+
+<style is:global>
+  html[data-kt-size='large'] { zoom: 1.12; }
+  html[data-kt-size='larger'] { zoom: 1.24; }
+  /* phone headers are already full: they keep their size, so the menu button is never pushed off the screen */
+  @media (max-width: 640px) {
+    html[data-kt-size='large'] :is(header.zf-head, header.zf-header) { zoom: calc(1 / 1.12); }
+    html[data-kt-size='larger'] :is(header.zf-head, header.zf-header) { zoom: calc(1 / 1.24); }
+  }
+  html[data-kt-contrast] { filter: contrast(1.25); }
+  html[data-kt-contrast] main a:not([class*='btn']) { text-decoration: underline; text-underline-offset: 3px; }
+  html[data-kt-font] .zf, html[data-kt-font] .zf * { font-family: Verdana, Tahoma, 'Segoe UI', system-ui, sans-serif !important; letter-spacing: normal !important; }
+  html[data-kt-motion] *, html[data-kt-motion] *::before, html[data-kt-motion] *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+</style>
