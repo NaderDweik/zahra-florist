@@ -26,6 +26,7 @@ export const meta: DemoMeta = {
       'Cart, checkout and order confirmation, saved on the device',
       'Wedding planner: tables, party and budget to a full list',
       'Comfort settings: text size, stronger contrast, a plain font and reduced motion',
+      'Installable app that opens without a connection',
     ],
     ar: [
       'منشئ باقات مع معاينة حيّة متعددة الطبقات',
@@ -35,12 +36,13 @@ export const meta: DemoMeta = {
       'سلة وإتمام طلب وتأكيد، محفوظة على الجهاز',
       'مخطط الأعراس: الطاولات والوصيفات والميزانية إلى قائمة كاملة',
       'إعدادات الراحة: حجم النص وتباين أقوى وخط بسيط وحركة أقل',
+      'تطبيق قابل للتثبيت يفتح دون إنترنت',
     ],
   },
-  views: ['', 'shop', 'build', 'cart', 'checkout', 'order', 'wedding', 'comfort'],
+  views: ['', 'shop', 'build', 'cart', 'checkout', 'order', 'wedding', 'comfort', 'offline'],
   pages: {
-    en: ['Home', 'Occasion shop', 'Bouquet builder', 'Cart', 'Checkout', 'Order', 'Wedding planner', 'Comfort settings'],
-    ar: ['الرئيسية', 'متجر المناسبات', 'منشئ الباقات', 'السلة', 'إتمام الطلب', 'الطلب', 'مخطط الأعراس', 'إعدادات الراحة'],
+    en: ['Home', 'Occasion shop', 'Bouquet builder', 'Cart', 'Checkout', 'Order', 'Wedding planner', 'Comfort settings', 'Offline app'],
+    ar: ['الرئيسية', 'متجر المناسبات', 'منشئ الباقات', 'السلة', 'إتمام الطلب', 'الطلب', 'مخطط الأعراس', 'إعدادات الراحة', 'التطبيق دون إنترنت'],
   },
   palette: [
     { name: { en: 'Mulberry plum', ar: 'توت بري برقوقي' }, hex: '#6a2a57' },
