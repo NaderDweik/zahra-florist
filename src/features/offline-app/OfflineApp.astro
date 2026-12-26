@@ -1,0 +1,112 @@
+---
+import type { Lang } from '../../types';
+import { en, ar } from './strings';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+---
+<section class="zf-view kt-view" data-view="offline" aria-labelledby="kt-h-offline" hidden>
+  <div class="zf-wrap" data-kt-offline data-copy={JSON.stringify(s)} data-base={import.meta.env.BASE_URL} data-lang={lang}>
+    <p class="zf-kicker">{s.kicker}</p>
+    <h1 class="zf-h1" id="kt-h-offline" tabindex="-1">{s.title}</h1>
+    <p class="kt-lead">{s.lead}</p>
+    <div class="kt-grid">
+      <section class="kt-card">
+        <h2>{s.copy}</h2>
+        <p data-kt-net role="status">{s.online}</p>
+        <p data-kt-copy aria-live="polite">{s.none}</p>
+        <div class="kt-row">
+          <button class="zf-btn zf-btn--plum" type="button" data-kt-save>{s.save}</button>
+          <button class="zf-btn zf-btn--line" type="button" data-kt-remove hidden>{s.remove}</button>
+        </div>
+      </section>
+      <section class="kt-card">
+        <h2>{s.app}</h2>
+        <p data-kt-how aria-live="polite">{s.how}</p>
+        <button class="zf-btn zf-btn--plum" type="button" data-kt-install hidden>{s.install}</button>
+      </section>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { basePath, filesToSave } from './logic';
+  import type { en } from './strings';
+
+  const root = document.querySelector<HTMLElement>('[data-kt-offline]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const s = JSON.parse(root.dataset.copy ?? '{}') as typeof en;
+    const base = basePath(root.dataset.base ?? '/');
+    const el = <T extends HTMLElement>(n: string) => root.querySelector<T>(`[data-kt-${n}]`)!;
+    const [net, copy, save, remove, how, install] = [el('net'), el('copy'), el<HTMLButtonElement>('save'), el<HTMLButtonElement>('remove'), el('how'), el<HTMLButtonElement>('install')];
+    const PREFIX = 'zahra-florist-offline-';
+
+    const link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = `${base}${root.dataset.lang === 'ar' ? 'ar/' : ''}manifest.webmanifest`;
+    document.head.append(link);
+
+    const showNet = () => { net.textContent = navigator.onLine ? s.online : s.offline; };
+    window.addEventListener('online', showNet);
+    window.addEventListener('offline', showNet);
+    showNet();
+
+    const can = import.meta.env.PROD && 'serviceWorker' in navigator && 'caches' in window;
+    if (!can) {
+      copy.textContent = s.unsupported;
+      save.disabled = true;
+    } else {
+      navigator.serviceWorker.register(`${base}sw.js`, { scope: base }).catch(() => { copy.textContent = s.unsupported; save.disabled = true; });
+    }
+    const mine = async () => (await caches.keys()).filter((k) => k.startsWith(PREFIX)).sort().pop();
+
+    // a copy saved on an earlier visit: the worker alone keeps three files, so more than that means the visitor saved it
+    const showCopy = async () => {
+      const name = await mine();
+      const n = name ? (await (await caches.open(name)).keys()).length : 0;
+      if (n <= 3 || save.disabled) return;
+      copy.textContent = s.saved.replace('{n}', String(n));
+      remove.hidden = false;
+    };
+    if (can) showCopy().catch(() => {});
+
+    save.addEventListener('click', async () => {
+      save.disabled = true;
+      copy.textContent = s.saving;
+      try {
+        await navigator.serviceWorker.ready;
+        const cache = await caches.open((await mine()) ?? `${PREFIX}0`);
+        const urls = [base, `${base}ar/`, `${base}icon.svg`];
+        for (const page of [base, `${base}ar/`]) {
+          const doc = new DOMParser().parseFromString(await (await fetch(page)).text(), 'text/html');
+          doc.querySelectorAll('script[src], link[rel="stylesheet"], img[src]').forEach((n) => urls.push(n.getAttribute('src') ?? n.getAttribute('href') ?? ''));
+        }
+        performance.getEntriesByType('resource').forEach((r) => urls.push(r.name));
+        const files = filesToSave(urls, location.origin, base).filter((f) => !f.endsWith('/sw.js'));
+        const done = await Promise.all(files.map((f) => cache.add(f).then(() => true, () => false)));
+        const n = done.filter(Boolean).length;
+        copy.textContent = (n === files.length ? s.saved : s.partly).replace('{n}', String(n)).replace('{m}', String(files.length));
+        remove.hidden = false;
+      } catch {
+        copy.textContent = s.partly.replace('{n}', '0').replace('{m}', '1');
+      }
+      save.disabled = false;
+    });
+    remove.addEventListener('click', async () => {
+      for (const k of await caches.keys()) if (k.startsWith(PREFIX)) await caches.delete(k);
+      for (const r of await navigator.serviceWorker.getRegistrations()) if (new URL(r.scope).pathname === base) await r.unregister();
+      copy.textContent = s.removed;
+      remove.hidden = true;
+      save.focus();
+      navigator.serviceWorker.register(`${base}sw.js`, { scope: base }).catch(() => {});
+    });
+
+    type InstallEvent = Event & { prompt(): Promise<unknown> };
+    let ask: InstallEvent | null = null;
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ask = e as InstallEvent; install.hidden = false; });
+    install.addEventListener('click', () => { void ask?.prompt(); ask = null; install.hidden = true; });
+    window.addEventListener('appinstalled', () => { how.textContent = s.installed; install.hidden = true; });
+  }
+</script>

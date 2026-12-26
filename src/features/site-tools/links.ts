@@ -3,4 +3,5 @@ export interface ToolLink { hash: string; en: string; ar: string }
 
 export const toolLinks: ToolLink[] = [
   { hash: '#/comfort', en: 'Comfort settings', ar: 'إعدادات الراحة' },
+  { hash: '#/offline', en: 'Use offline', ar: 'الاستخدام دون إنترنت' },
 ];
