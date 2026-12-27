@@ -1,0 +1,123 @@
+---
+import type { Lang } from '../../types';
+import { en, ar } from './strings';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+---
+<section class="zf-view kt-view" data-view="privacy" aria-labelledby="kt-h-privacy" hidden>
+  <div class="zf-wrap" data-kt-privacy data-copy={JSON.stringify(s)}>
+    <p class="zf-kicker">{s.kicker}</p>
+    <h1 class="zf-h1" id="kt-h-privacy" tabindex="-1">{s.title}</h1>
+    <p class="kt-lead">{s.lead}</p>
+    <div class="kt-grid">
+      <section class="kt-card">
+        <h2>{s.saved}</h2>
+        <ul class="kt-list" data-kt-items></ul>
+        <p data-kt-none>{s.none}</p>
+      </section>
+      <section class="kt-card">
+        <h2>{s.move}</h2>
+        <p>{s.moveText}</p>
+        <button class="zf-btn zf-btn--plum" type="button" data-kt-download>{s.download}</button>
+        <label class="kt-field" style="margin-top: 18px">{s.restore}<input type="file" accept="application/json,.json" data-kt-file /></label>
+      </section>
+      <section class="kt-card">
+        <h2>{s.wipe}</h2>
+        <p>{s.wipeText}</p>
+        <button class="zf-btn zf-btn--line" type="button" data-kt-wipe>{s.wipeAll}</button>
+      </section>
+    </div>
+    <p class="kt-status" role="status" data-kt-status></p>
+  </div>
+</section>
+
+<script>
+  import { buildBackup, labelFor, ownItems, readBackup, sizeOf, type Item } from './logic';
+  import type { en } from './strings';
+
+  const root = document.querySelector<HTMLElement>('[data-kt-privacy]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const s = JSON.parse(root.dataset.copy ?? '{}') as typeof en;
+    const el = <T extends HTMLElement>(n: string) => root.querySelector<T>(`[data-kt-${n}]`)!;
+    const [list, none, status] = [el('items'), el('none'), el('status')];
+    const [download, file, wipe] = [el<HTMLButtonElement>('download'), el<HTMLInputElement>('file'), el<HTMLButtonElement>('wipe')];
+
+    const read = (): Item[] => {
+      try {
+        return ownItems(Object.keys(localStorage).map((key) => ({ key, value: localStorage.getItem(key) ?? '' })));
+      } catch { return []; }
+    };
+    let sure = false;
+    const disarm = () => { sure = false; wipe.textContent = s.wipeAll; };
+    const reload = () => setTimeout(() => location.reload(), 1200);
+
+    const render = () => {
+      const items = read();
+      list.replaceChildren(...items.map((i) => {
+        const li = document.createElement('li');
+        const text = document.createElement('span');
+        const name = labelFor(i.key);
+        text.dir = 'ltr';
+        text.textContent = `${name} · ${sizeOf(i)}`;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'zf-btn zf-btn--line';
+        b.textContent = s.remove;
+        b.setAttribute('aria-label', s.removeLabel.replace('{name}', name));
+        b.addEventListener('click', () => {
+          localStorage.removeItem(i.key);
+          render();
+          status.textContent = s.removed.replace('{name}', name);
+          (list.querySelector('button') ?? download).focus();
+        });
+        li.append(text, b);
+        return li;
+      }));
+      none.hidden = items.length > 0;
+      download.disabled = wipe.disabled = items.length === 0;
+      disarm();
+    };
+
+    download.addEventListener('click', () => {
+      const url = URL.createObjectURL(new Blob([buildBackup(read(), new Date())], { type: 'application/json' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'zahra-florist-my-data.json';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      status.textContent = s.downloaded;
+    });
+    file.addEventListener('change', async () => {
+      const f = file.files?.[0];
+      if (!f) return;
+      const got = readBackup(await f.text().catch(() => ''));
+      file.value = '';
+      if (!got.ok) { status.textContent = s.errors[got.why]; return; }
+      const before = new Map(got.items.map((i) => [i.key, localStorage.getItem(i.key)]));
+      try {
+        got.items.forEach((i) => localStorage.setItem(i.key, i.value));
+      } catch {
+        before.forEach((v, k) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* keep going */ } });
+        status.textContent = s.full;
+        return;
+      }
+      status.textContent = s.restored.replace('{n}', String(got.items.length));
+      render();
+      reload();
+    });
+    wipe.addEventListener('click', () => {
+      if (!sure) { sure = true; wipe.textContent = s.sure; return; }
+      read().forEach((i) => localStorage.removeItem(i.key));
+      render();
+      status.textContent = s.wiped;
+      reload();
+    });
+    wipe.addEventListener('blur', disarm);
+    // read again each time the page is opened, as other pages save things meanwhile
+    window.addEventListener('hashchange', () => { if (location.hash.startsWith('#/privacy')) { status.textContent = ''; render(); } });
+    render();
+  }
+</script>

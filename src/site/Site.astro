@@ -1,4 +1,5 @@
 ---
+import PrivacyCentre from '../features/privacy-centre/PrivacyCentre.astro';
 import OfflineApp from '../features/offline-app/OfflineApp.astro';
 import SiteTools from '../features/site-tools/SiteTools.astro';
 import ComfortSettings from '../features/comfort-settings/ComfortSettings.astro';
@@ -566,6 +567,7 @@ const heroNote = isAr ? 'الباقة تُرسم حسب اختيارك' : 'The b
 
     <ComfortSettings lang={lang} />
     <OfflineApp lang={lang} />
+    <PrivacyCentre lang={lang} />
     <section class="zf-view zf-missing" data-view="missing" aria-labelledby="zf-h-missing" hidden>
       <div class="zf-wrap zf-missing__card">
         <p class="zf-kicker">{t.missing.kicker}</p>
