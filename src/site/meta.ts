@@ -28,6 +28,7 @@ export const meta: DemoMeta = {
       'Comfort settings: text size, stronger contrast, a plain font and reduced motion',
       'Installable app that opens without a connection',
       'Privacy centre: see, export, restore or delete everything saved on the device',
+      'Digital bouquet: send a bouquet by link, opened petal by petal with a note',
     ],
     ar: [
       'منشئ باقات مع معاينة حيّة متعددة الطبقات',
@@ -39,12 +40,13 @@ export const meta: DemoMeta = {
       'إعدادات الراحة: حجم النص وتباين أقوى وخط بسيط وحركة أقل',
       'تطبيق قابل للتثبيت يفتح دون إنترنت',
       'مركز الخصوصية: عرض كل ما حُفظ على الجهاز أو تصديره أو استعادته أو حذفه',
+      'باقة رقمية: ترسَل بالرابط وتتفتح بتلة بتلة مع رسالة',
     ],
   },
-  views: ['', 'shop', 'build', 'cart', 'checkout', 'order', 'wedding', 'comfort', 'offline', 'privacy'],
+  views: ['', 'shop', 'build', 'cart', 'checkout', 'order', 'wedding', 'comfort', 'offline', 'privacy', 'send', 'open'],
   pages: {
-    en: ['Home', 'Occasion shop', 'Bouquet builder', 'Cart', 'Checkout', 'Order', 'Wedding planner', 'Comfort settings', 'Offline app', 'Privacy centre'],
-    ar: ['الرئيسية', 'متجر المناسبات', 'منشئ الباقات', 'السلة', 'إتمام الطلب', 'الطلب', 'مخطط الأعراس', 'إعدادات الراحة', 'التطبيق دون إنترنت', 'مركز الخصوصية'],
+    en: ['Home', 'Occasion shop', 'Bouquet builder', 'Cart', 'Checkout', 'Order', 'Wedding planner', 'Comfort settings', 'Offline app', 'Privacy centre', 'Send a bouquet', 'Open a bouquet'],
+    ar: ['الرئيسية', 'متجر المناسبات', 'منشئ الباقات', 'السلة', 'إتمام الطلب', 'الطلب', 'مخطط الأعراس', 'إعدادات الراحة', 'التطبيق دون إنترنت', 'مركز الخصوصية', 'أرسلي باقة', 'افتحي باقة'],
   },
   palette: [
     { name: { en: 'Mulberry plum', ar: 'توت بري برقوقي' }, hex: '#6a2a57' },

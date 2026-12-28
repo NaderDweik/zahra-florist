@@ -1,0 +1,315 @@
+---
+// Send a bouquet by link (#/send), and the page that opens it petal by petal (#/open?d=...).
+import type { Lang } from '../../types';
+import { en, ar } from './strings';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+---
+<section class="zf-view kt-view" data-view="send" aria-labelledby="kt-h-send" hidden>
+  <div class="zf-wrap" data-db-send data-lang={lang} data-copy={JSON.stringify(s)}>
+    <p class="zf-kicker">{s.send.kicker}</p>
+    <h1 class="zf-h1" id="kt-h-send" tabindex="-1">{s.send.title}</h1>
+    <p class="kt-lead">{s.send.lead}</p>
+    <div class="kt-grid">
+      <section class="kt-card zf-db__stage" aria-labelledby="kt-h-db-preview">
+        <h2 id="kt-h-db-preview">{s.send.preview}</h2>
+        <div class="zf-db__svg" data-db-svg></div>
+        <p data-db-count></p>
+        <p class="kt-status" data-db-none hidden>
+          {s.send.none}
+          <a class="zf-btn zf-btn--line zf-btn--sm" href="#/build">{s.send.build}</a>
+        </p>
+      </section>
+      <section class="kt-card" aria-labelledby="kt-h-db-note">
+        <h2 id="kt-h-db-note">{s.send.noteTitle}</h2>
+        <p>{s.send.noteHint}</p>
+        <label class="kt-field">
+          <span>{s.send.noteLabel}</span>
+          <textarea rows="4" data-db-note aria-describedby="kt-db-counter"></textarea>
+        </label>
+        <p class="zf-db__counter" id="kt-db-counter" data-db-counter></p>
+        <p class="kt-status" data-db-err aria-live="polite"></p>
+        <button class="zf-btn zf-btn--plum" type="button" data-db-make>{s.send.make}</button>
+      </section>
+      <section class="kt-card" aria-labelledby="kt-h-db-link" data-db-result hidden>
+        <h2 id="kt-h-db-link">{s.send.linkTitle}</h2>
+        <p>{s.send.linkText}</p>
+        <label class="kt-field">
+          <span>{s.send.linkLabel}</span>
+          <input type="text" dir="ltr" readonly data-db-link />
+        </label>
+        <div class="kt-row">
+          <button class="zf-btn zf-btn--plum" type="button" data-db-copy>{s.send.copy}</button>
+          <a class="zf-btn zf-btn--line" href="#/open" data-db-see>{s.send.seeIt}</a>
+        </div>
+        <p class="kt-status" data-db-copied aria-live="polite"></p>
+      </section>
+    </div>
+  </div>
+</section>
+
+<section class="zf-view kt-view" data-view="open" aria-labelledby="kt-h-open" hidden>
+  <div class="zf-wrap" data-db-open data-lang={lang} data-copy={JSON.stringify(s)}>
+    <p class="zf-kicker">{s.open.kicker}</p>
+    <h1 class="zf-h1" id="kt-h-open" tabindex="-1">{s.open.title}</h1>
+    <p class="kt-lead">{s.open.lead}</p>
+    <div class="zf-db__bloom-wrap" data-db-bloom-wrap>
+      <div class="zf-db__bloom" data-db-bloom></div>
+      <p class="kt-status" data-db-progress aria-live="polite"></p>
+    </div>
+    <section class="kt-card zf-db__letter" aria-labelledby="kt-h-db-letter" data-db-letter tabindex="-1" hidden>
+      <h2 id="kt-h-db-letter">{s.open.letterTitle}</h2>
+      <p class="zf-db__note" data-db-note-out></p>
+      <ul class="kt-list" data-db-lines></ul>
+      <p data-db-wrap></p>
+    </section>
+    <section class="kt-card" data-db-broken hidden>
+      <p class="kt-status" role="status">{s.open.broken}</p>
+      <div class="kt-row">
+        <a class="zf-btn zf-btn--plum" href="#/send">{s.open.makeLink}</a>
+      </div>
+    </section>
+    <div class="zf-actions">
+      <a class="zf-btn zf-btn--line" href="#/build">{s.open.build}</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { en, ar } from './strings';
+  import { decodeBouquet, encodeBouquet, checkNote, lines, petalPlan, readDraft, readSent, addSent, STORE, LINK_LIMIT, type Bouquet } from './logic';
+  import { bouquetSvg, stemCount, isoDay } from '../../site/logic';
+  import { stems, wraps, fill, type Lang } from '../../site/content';
+
+  type Copy = typeof en;
+  const store = {
+    get(key: string): string | null { try { return localStorage.getItem(key); } catch { return null; } },
+    set(key: string, value: string) { try { localStorage.setItem(key, value); } catch { /* storage off: the page still works */ } },
+  };
+  const copyOf = (el: HTMLElement): Copy => (JSON.parse(el.dataset.copy ?? 'null') as Copy | null) ?? en;
+  const langOf = (el: HTMLElement): Lang => (el.dataset.lang === 'ar' ? 'ar' : 'en');
+  const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---- sender ----
+  const sendRoot = document.querySelector<HTMLElement>('[data-db-send]');
+  if (sendRoot) initSend(sendRoot);
+
+  function initSend(root: HTMLElement) {
+    const t = copyOf(root);
+    const q = <E extends HTMLElement>(sel: string) => root.querySelector<E>(sel) as E;
+    const svg =q<HTMLDivElement>('[data-db-svg]');
+    const count = q<HTMLParagraphElement>('[data-db-count]');
+    const none = q<HTMLParagraphElement>('[data-db-none]');
+    const note = q<HTMLTextAreaElement>('[data-db-note]');
+    const counter = q<HTMLParagraphElement>('[data-db-counter]');
+    const err = q<HTMLParagraphElement>('[data-db-err]');
+    const make = q<HTMLButtonElement>('[data-db-make]');
+    const result = q<HTMLElement>('[data-db-result]');
+    const link = q<HTMLInputElement>('[data-db-link]');
+    const copy = q<HTMLButtonElement>('[data-db-copy]');
+    const see = q<HTMLAnchorElement>('[data-db-see]');
+    const copied = q<HTMLParagraphElement>('[data-db-copied]');
+    let draftTotal = 0;
+    let lastCode = '';
+
+    const message = (el: HTMLElement, text: string) => { el.textContent = text; };
+
+    function renderDraft() {
+      const d = readDraft(store.get(STORE.draft));
+      draftTotal = stemCount(d.stems);
+      const empty = draftTotal === 0;
+      none.hidden = !empty;
+      svg.innerHTML = empty ? '' : bouquetSvg(d.stems, d.wrap);
+      message(count, empty ? '' : fill(t.send.count, { n: draftTotal }));
+      make.disabled = empty;
+    }
+
+    function renderCounter() {
+      const n = [...note.value].length;
+      message(counter, fill(t.send.counter, { n }));
+    }
+
+    note.addEventListener('input', () => {
+      renderCounter();
+      message(err, '');
+      result.hidden = true;
+    });
+
+    make.addEventListener('click', () => {
+      const text = note.value.trim();
+      const bad = checkNote(text);
+      if (bad) { message(err, t.err[bad === 'contact' ? 'contact' : 'note']); return; }
+      const d = readDraft(store.get(STORE.draft));
+      const total = stemCount(d.stems);
+      if (total === 0) { message(err, t.err.empty); renderDraft(); return; }
+      const bouquet: Bouquet = { stems: d.stems, wrap: d.wrap, note: text };
+      const code = encodeBouquet(bouquet);
+      if (code.length > LINK_LIMIT) { message(err, t.err.note); return; }
+      const base = window.location.href.split('#')[0];
+      link.value = `${base}#/open?d=${code}`;
+      see.href = `#/open?d=${code}`;
+      message(copied, '');
+      message(err, '');
+      result.hidden = false;
+      // Making the same link again is not a second bouquet.
+      if (code !== lastCode) {
+        lastCode = code;
+        const sent = addSent(readSent(store.get(STORE.sent)), { day: isoDay(new Date()), stems: total });
+        store.set(STORE.sent, JSON.stringify(sent));
+      }
+      link.focus();
+      link.select();
+    });
+
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(link.value);
+        message(copied, t.send.copied);
+      } catch {
+        link.select();
+        message(copied, t.send.copyFail);
+      }
+    });
+
+    const showSend = () => {
+      if (!window.location.hash.startsWith('#/send')) return;
+      renderDraft();
+      renderCounter();
+    };
+    window.addEventListener('hashchange', showSend);
+    renderDraft();
+    renderCounter();
+  }
+
+  // ---- opening ----
+  const openRoot = document.querySelector<HTMLElement>('[data-db-open]');
+  if (openRoot) initOpen(openRoot);
+
+  function initOpen(root: HTMLElement) {
+    const t = copyOf(root);
+    const lang = langOf(root);
+    const q = <E extends HTMLElement>(sel: string) => root.querySelector<E>(sel) as E;
+    const bloom = q<HTMLDivElement>('[data-db-bloom]');
+    const progress = q<HTMLParagraphElement>('[data-db-progress]');
+    const letter = q<HTMLElement>('[data-db-letter]');
+    const noteOut = q<HTMLParagraphElement>('[data-db-note-out]');
+    const linesOut = q<HTMLUListElement>('[data-db-lines]');
+    const wrapOut = q<HTMLParagraphElement>('[data-db-wrap]');
+    const broken = q<HTMLElement>('[data-db-broken]');
+    const wrapBox = q<HTMLDivElement>('[data-db-bloom-wrap]');
+
+    function fromHash(): string | null {
+      const hash = window.location.hash;
+      if (!hash.startsWith('#/open')) return null;
+      const query = hash.split('?')[1] ?? '';
+      return new URLSearchParams(query).get('d') ?? '';
+    }
+
+    function showBroken() {
+      bloom.innerHTML = '';
+      progress.textContent = '';
+      letter.hidden = true;
+      wrapBox.hidden = true;
+      broken.hidden = false;
+    }
+
+    function build(bouquet: Bouquet) {
+      broken.hidden = true;
+      wrapBox.hidden = false;
+      const plan = petalPlan(bouquet.stems);
+      const opened: boolean[] = plan.map(() => false);
+      const wrap = wraps.find((w) => w.id === bouquet.wrap) ?? wraps[0];
+      bloom.innerHTML = '';
+      bloom.style.setProperty('--core', wrap.color);
+      letter.hidden = true;
+      letter.tabIndex = -1;
+
+      const petals: HTMLButtonElement[] = plan.map((id, i) => {
+        // every petal is a button; once opened it is disabled and focus moves to the next closed one
+        const st = stems.find((x) => x.id === id) ?? stems[0];
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'zf-db__petal';
+        b.style.setProperty('--a', `${(i * 360) / plan.length}deg`);
+        b.style.setProperty('--c', st.color);
+        b.setAttribute('aria-label', fill(t.open.petalClosed, { n: i + 1, total: plan.length }));
+        b.addEventListener('click', () => {
+          if (opened[i]) return;
+          opened[i] = true;
+          b.classList.add('is-open');
+          b.setAttribute('aria-label', fill(t.open.petalOpen, { name: st.name[lang] }));
+          b.disabled = true;
+          const done = opened.filter(Boolean).length;
+          progress.textContent = fill(t.open.progress, { n: done, total: plan.length });
+          if (done < plan.length) {
+            petals.find((p, j) => !opened[j])?.focus();
+          } else {
+            reveal();
+          }
+        });
+        bloom.appendChild(b);
+        return b;
+      });
+      progress.textContent = fill(t.open.progress, { n: 0, total: plan.length });
+
+      function reveal() {
+        const text = bouquet.note;
+        noteOut.textContent = text || t.open.noNote;
+        linesOut.innerHTML = '';
+        for (const l of lines(bouquet.stems, lang)) {
+          const li = document.createElement('li');
+          li.textContent = fill(t.open.line, { n: l.n, name: l.name });
+          linesOut.appendChild(li);
+        }
+        wrapOut.textContent = fill(t.open.wrap, { name: wrap.name[lang] });
+        letter.hidden = false;
+        letter.focus();
+        if (!reduce()) letter.scrollIntoView({ block: 'nearest' });
+      }
+    }
+
+    function load() {
+      const raw = fromHash();
+      if (raw === null) return;
+      const res = decodeBouquet(raw);
+      if (!res.ok) { showBroken(); return; }
+      build(res.bouquet);
+    }
+
+    window.addEventListener('hashchange', load);
+    load();
+  }
+</script>
+
+<style is:global>
+  .zf-db__stage .zf-db__svg { display: grid; place-items: center; min-height: 200px; }
+  .zf-db__stage .zf-db__svg:empty { min-height: 0; }
+  .zf-db__stage .zf-db__svg svg { width: min(100%, 300px); height: auto; }
+  .zf-db__counter { margin: -6px 0 12px; font-size: 14px; opacity: 0.8; }
+  .zf-db__bloom-wrap { display: grid; justify-items: center; gap: 12px; margin: 8px 0 28px; }
+  .zf-db__bloom { position: relative; width: min(84vw, 340px); aspect-ratio: 1; margin: 0 auto; }
+  .zf-db__bloom::after {
+    content: ""; position: absolute; left: 50%; top: 50%; width: 22%; aspect-ratio: 1; translate: -50% -50%;
+    border-radius: 50%; background: var(--core, #f6d5d1); border: 3px solid color-mix(in srgb, currentColor 35%, transparent);
+    pointer-events: none;
+  }
+  .zf-db__petal {
+    all: unset; box-sizing: border-box; position: absolute; left: calc(50% - 10%); top: 3%; width: 20%; height: 47%;
+    transform-origin: 50% 100%; transform: rotate(var(--a)) scale(0.4, 0.92); opacity: 0.8;
+    background: var(--c); border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%; cursor: pointer;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, #000 18%, transparent);
+    transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.4s ease;
+  }
+  .zf-db__petal:not(:disabled):hover { opacity: 1; }
+  .zf-db__petal.is-open { transform: rotate(var(--a)) scale(1, 1); opacity: 1; cursor: default; }
+  .zf-db__petal:not(.is-open):hover { transform: rotate(var(--a)) scale(0.55, 0.96); }
+  .zf-db__petal:not(.is-open):focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+  .zf-db__petal:not(.is-open) { min-width: 44px; min-height: 44px; }
+  .zf-db__letter { max-width: 620px; margin-inline: auto; }
+  .zf-db__letter:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+  .zf-db__note { font-size: 1.1rem; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+  @media (prefers-reduced-motion: reduce) {
+    .zf-db__petal { transition: none; }
+  }
+</style>
