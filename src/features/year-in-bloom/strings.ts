@@ -1,0 +1,33 @@
+export const en = {
+  kicker: 'Year in bloom',
+  title: 'Your year in bloom',
+  lead: 'A card for the year: flowers sent, orders, bouquet links and the deliveries you kept. It is made only from what this device has saved, and you can download it as a picture.',
+  years: { this: 'This year', last: 'Last year' },
+  stats: { stems: 'Flowers sent', orders: 'Orders', links: 'Bouquet links', kept: 'Dates kept' },
+  sampleNote: 'Example data: nothing is saved for this year yet, so this card shows an example. The numbers are not yours.',
+  download: 'Download the card (PNG)',
+  ready: 'Card ready.',
+  downloaded: 'Card downloaded.',
+  noCanvas: 'This browser cannot draw the card. The numbers are listed below.',
+  countsTitle: 'What the card counts',
+  countsText: 'Flowers sent: the stems in your orders, bouquet links, and subscription deliveries you ticked as received. Dates kept: subscription deliveries you ticked as received. Orders are counted from when this card was added to the site, and only the latest earlier order was kept, so your history may be incomplete.',
+  card: { title: 'Your year in bloom', brand: 'Zahra Flowers · Amman', footer: 'From this device only', sample: 'Example data' },
+  orderLink: 'See your year in bloom',
+};
+
+export const ar: typeof en = {
+  kicker: 'عامك بالزهور',
+  title: 'عامك بالزهور',
+  lead: 'بطاقة لعامك: الزهور التي أرسلتِها، والطلبات، وروابط الباقات، والتوصيلات التي حافظتِ عليها. تُبنى فقط من المحفوظ على هذا الجهاز، ويمكنك تنزيلها صورة.',
+  years: { this: 'هذا العام', last: 'العام الماضي' },
+  stats: { stems: 'زهور أُرسلت', orders: 'طلبات', links: 'روابط باقات', kept: 'مواعيد حُفظت' },
+  sampleNote: 'بيانات مثال: لا يوجد شيء محفوظ لهذا العام بعد، لذلك تعرض البطاقة مثالاً. هذه الأرقام ليست لك.',
+  download: 'نزّلي البطاقة (PNG)',
+  ready: 'البطاقة جاهزة.',
+  downloaded: 'تم تنزيل البطاقة.',
+  noCanvas: 'هذا المتصفح لا يستطيع رسم البطاقة. الأرقام مذكورة أدناه.',
+  countsTitle: 'ما الذي تحسبه البطاقة',
+  countsText: 'زهور أُرسلت: الزهور في طلباتك، وروابط الباقات، وتوصيلات الاشتراك التي علّمتِها بأنها وصلت. مواعيد حُفظت: توصيلات الاشتراك التي علّمتِها بأنها وصلت. تُحسب الطلبات منذ إضافة هذه البطاقة إلى الموقع، ولم يُحفظ من الطلبات الأقدم إلا آخر طلب، لذلك قد يكون السجل ناقصاً.',
+  card: { title: 'عامك بالزهور', brand: 'زهرة للورد · عمّان', footer: 'من هذا الجهاز فقط', sample: 'بيانات مثال' },
+  orderLink: 'شاهدي عامك بالزهور',
+};
