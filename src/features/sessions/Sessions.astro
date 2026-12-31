@@ -1,0 +1,80 @@
+---
+// Sessions with live places: pick what, then a day on the two-week strip, then a time.
+import type { Lang } from '../../types';
+import { site } from '../../../api/src/site';
+import { price, fill } from './format';
+import { en, ar } from './strings';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+const demo = !import.meta.env.PUBLIC_API_URL;
+---
+<section class="zf-view kt-view" data-view="sessions" aria-labelledby="se-h" hidden>
+  <div class="zf-wrap" data-ses data-lang={lang} data-copy={JSON.stringify(s)}>
+    <p class="zf-kicker">{s.kicker}</p>
+    <h1 class="zf-h1" id="se-h" tabindex="-1">{s.title}</h1>
+    <p class="kt-lead">{s.lead}</p>
+    <fieldset class="se-set">
+      <legend>{s.what}</legend>
+      <div class="se-items">
+        {site.items.map((i, n) => (
+          <label class="se-item">
+            <input type="radio" name="se-item" value={i.id} checked={n === 0} />
+            <strong>{i.name[lang]}</strong>
+            <span>{i.about[lang]}</span>
+            <span class="se-meta">{fill(s.minutes, { n: i.minutes })} · {price(i.fils, lang)}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <fieldset class="se-set">
+      <legend>{s.day}</legend>
+      <div class="se-days" data-ses-days></div>
+    </fieldset>
+    <div class="se-two">
+      <fieldset class="se-set">
+        <legend>{s.time}</legend>
+        <div class="se-times" data-ses-times></div>
+      </fieldset>
+      <section class="kt-card" aria-labelledby="se-choice">
+        <h2 id="se-choice">{s.choice}</h2>
+        <p data-ses-choice aria-live="polite">{s.none}</p>
+        <p>{s.call}</p>
+      </section>
+    </div>
+    <p class="kt-status" role="status" data-ses-status></p>
+    {demo && <p class="se-demo">{s.demo}</p>}
+  </div>
+</section>
+
+<style is:global>
+  .kt-view [data-ses] .kt-card h2, .kt-view [data-ses] .kt-card h3 { font-size: 1.25rem; font-family: inherit; font-weight: 700; letter-spacing: 0; line-height: 1.4; }
+  .se-set { min-width: 0; margin: 0 0 26px; padding: 0; border: 0; }
+  .se-set > legend { padding: 0; margin-bottom: 12px; font-size: 1.15rem; font-weight: 700; }
+  .se-items { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+  .se-item, .se-day, .se-time { position: relative; cursor: pointer; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 14px; background: color-mix(in srgb, currentColor 4%, transparent); }
+  .se-item { display: grid; gap: 6px; align-content: start; padding: 16px; line-height: 1.5; }
+  .se-item strong { font-size: 1.05rem; }
+  .se-item .se-meta { margin-top: auto; font-weight: 600; }
+  .se-item input, .se-day input, .se-time input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+  .se-item:has(:checked), .se-day:has(:checked), .se-time:has(:checked) { border-color: currentColor; box-shadow: inset 0 0 0 2px currentColor; background: color-mix(in srgb, currentColor 10%, transparent); }
+  .se-item:has(:focus-visible), .se-day:has(:focus-visible), .se-time:has(:focus-visible) { outline: 3px solid currentColor; outline-offset: 3px; }
+  .se-days { display: grid; gap: 8px; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .se-day { display: grid; justify-items: center; gap: 2px; padding: 10px 2px 12px; text-align: center; font-size: 13px; line-height: 1.35; overflow: hidden; }
+  .se-day b { font-size: 1.25rem; }
+  .se-day i { display: block; width: 70%; height: 5px; margin-top: 6px; border-radius: 3px; background: color-mix(in srgb, currentColor 18%, transparent); overflow: hidden; }
+  .se-day i::after { content: ''; display: block; width: var(--free); height: 100%; background: currentColor; }
+  .se-day:has(:disabled), .se-time:has(:disabled) { cursor: not-allowed; border-style: dashed; background: none; }
+  .se-two { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); align-items: start; }
+  .se-times { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+  .se-time { display: grid; gap: 2px; min-height: 60px; padding: 10px 14px; align-content: center; font-size: 14px; }
+  .se-time b { font-size: 1.15rem; }
+  .se-demo { max-width: 62ch; font-size: 15px; line-height: 1.6; }
+  @media (max-width: 480px) { .se-days { gap: 5px; } .se-day { border-radius: 10px; font-size: 12px; } }
+</style>
+
+<script>
+  import { init } from './sessions-page';
+  const root = document.querySelector<HTMLElement>('[data-ses]');
+  if (root) init(root);
+</script>
