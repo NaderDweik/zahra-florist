@@ -31,6 +31,7 @@ export const meta: DemoMeta = {
       'Digital bouquet: send a bouquet by link, opened petal by petal with a note',
       'Flower subscription: weekly or fortnightly flowers, skips, a pause and what is in season',
       'Year in bloom: a recap card of flowers sent and dates kept, downloadable as a picture',
+      'Flower classes: live places for the next two weeks, from the site\'s own API',
     ],
     ar: [
       'منشئ باقات مع معاينة حيّة متعددة الطبقات',
@@ -45,12 +46,13 @@ export const meta: DemoMeta = {
       'باقة رقمية: ترسَل بالرابط وتتفتح بتلة بتلة مع رسالة',
       'اشتراك زهور: كل أسبوع أو أسبوعين، مع تخطٍّ وإيقاف وما هو في موسمه',
       'عامك بالزهور: بطاقة ملخص للزهور المرسلة والمواعيد المحفوظة، تُنزَّل صورةً',
+      'دروس الزهور: الأماكن المتبقية مباشرةً لأسبوعين قادمين',
     ],
   },
-  views: ['', 'shop', 'build', 'cart', 'checkout', 'order', 'wedding', 'comfort', 'offline', 'privacy', 'send', 'open', 'subscription', 'recap'],
+  views: ['', 'shop', 'build', 'cart', 'checkout', 'order', 'wedding', 'comfort', 'offline', 'privacy', 'send', 'open', 'subscription', 'recap', 'sessions'],
   pages: {
-    en: ['Home', 'Occasion shop', 'Bouquet builder', 'Cart', 'Checkout', 'Order', 'Wedding planner', 'Comfort settings', 'Offline app', 'Privacy centre', 'Send a bouquet', 'Open a bouquet', 'Flower subscription', 'Year in bloom'],
-    ar: ['الرئيسية', 'متجر المناسبات', 'منشئ الباقات', 'السلة', 'إتمام الطلب', 'الطلب', 'مخطط الأعراس', 'إعدادات الراحة', 'التطبيق دون إنترنت', 'مركز الخصوصية', 'أرسلي باقة', 'افتحي باقة', 'اشتراك الزهور', 'عامك بالزهور'],
+    en: ['Home', 'Occasion shop', 'Bouquet builder', 'Cart', 'Checkout', 'Order', 'Wedding planner', 'Comfort settings', 'Offline app', 'Privacy centre', 'Send a bouquet', 'Open a bouquet', 'Flower subscription', 'Year in bloom', 'Flower classes'],
+    ar: ['الرئيسية', 'متجر المناسبات', 'منشئ الباقات', 'السلة', 'إتمام الطلب', 'الطلب', 'مخطط الأعراس', 'إعدادات الراحة', 'التطبيق دون إنترنت', 'مركز الخصوصية', 'أرسلي باقة', 'افتحي باقة', 'اشتراك الزهور', 'عامك بالزهور', 'دروس الزهور'],
   },
   palette: [
     { name: { en: 'Mulberry plum', ar: 'توت بري برقوقي' }, hex: '#6a2a57' },
