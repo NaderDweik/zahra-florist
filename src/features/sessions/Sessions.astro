@@ -4,6 +4,7 @@ import type { Lang } from '../../types';
 import { site } from '../../../api/src/site';
 import { price, fill } from './format';
 import { en, ar } from './strings';
+import BookForm from '../session-booking/BookForm.astro';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const s = lang === 'ar' ? ar : en;
@@ -39,7 +40,7 @@ const demo = !import.meta.env.PUBLIC_API_URL;
       <section class="kt-card" aria-labelledby="se-choice">
         <h2 id="se-choice">{s.choice}</h2>
         <p data-ses-choice aria-live="polite">{s.none}</p>
-        <p>{s.call}</p>
+        <BookForm lang={lang} />
       </section>
     </div>
     <p class="kt-status" role="status" data-ses-status></p>

@@ -32,6 +32,7 @@ export const meta: DemoMeta = {
       'Flower subscription: weekly or fortnightly flowers, skips, a pause and what is in season',
       'Year in bloom: a recap card of flowers sent and dates kept, downloadable as a picture',
       'Flower classes: live places for the next two weeks, from the site\'s own API',
+      'Session booking with a code in one short form',
     ],
     ar: [
       'منشئ باقات مع معاينة حيّة متعددة الطبقات',
@@ -47,6 +48,7 @@ export const meta: DemoMeta = {
       'اشتراك زهور: كل أسبوع أو أسبوعين، مع تخطٍّ وإيقاف وما هو في موسمه',
       'عامك بالزهور: بطاقة ملخص للزهور المرسلة والمواعيد المحفوظة، تُنزَّل صورةً',
       'دروس الزهور: الأماكن المتبقية مباشرةً لأسبوعين قادمين',
+      'حجز الجلسات بنموذج قصير مع رمز للحجز',
     ],
   },
   views: ['', 'shop', 'build', 'cart', 'checkout', 'order', 'wedding', 'comfort', 'offline', 'privacy', 'send', 'open', 'subscription', 'recap', 'sessions'],
