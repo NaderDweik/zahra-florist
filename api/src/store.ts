@@ -20,6 +20,7 @@ export const tables = {
     unique: [['item', 'day', 'time', 'seat']],
     columns: ['code', 'item', 'day', 'time', 'seat', 'status', 'name', 'phone', 'lang', 'fils', 'note', 'created'],
   },
+  attempts: { key: ['bucket', 'n'], unique: [], columns: ['bucket', 'n', 'at'] },
 } satisfies Record<string, Table>;
 export type TableName = keyof typeof tables;
 

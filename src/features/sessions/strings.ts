@@ -11,7 +11,6 @@ export const en = {
   noTimes: 'There is nothing open on this day. Another day may work.',
   choice: 'Your choice',
   none: 'Pick a time to see the details.',
-  call: 'To keep this place, call us and mention the day and time.',
   demo: 'This is a demo. The other guests are examples, and everything stays in this browser.',
 };
 export const ar: typeof en = {
@@ -27,6 +26,5 @@ export const ar: typeof en = {
   noTimes: 'لا مواعيد متاحة في هذا اليوم. قد يناسب يوم آخر.',
   choice: 'الموعد المختار',
   none: 'تظهر التفاصيل هنا بعد اختيار الوقت.',
-  call: 'لحجز هذا المكان، يكفي الاتصال بنا وذكر اليوم والوقت.',
   demo: 'هذه نسخة تجريبية: الضيوف الآخرون أمثلة، وكل شيء يبقى في هذا المتصفح.',
 };

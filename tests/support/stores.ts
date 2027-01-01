@@ -35,9 +35,9 @@ export const stores: [string, () => Store][] = [
 export const NOW = new Date('2027-03-03T07:00:00Z');
 export function client(store: Store, now = NOW, extra: Partial<Ctx> = {}) {
   const ctx = { store, secret: 'test-secret', now, ...extra } as Ctx;
-  const call = async (method: string, address: string, body: Record<string, unknown> = {}, token = '') => {
+  const call = async (method: string, address: string, body: Record<string, unknown> = {}, token = '', from = 'c1') => {
     const url = new URL(address, 'http://x');
-    const r = await handle({ method, path: url.pathname, query: url.searchParams, body, token, client: 'c1' }, ctx);
+    const r = await handle({ method, path: url.pathname, query: url.searchParams, body, token, client: from }, ctx);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return { status: r.status, body: r.body as any, code: (r.body as { error?: { code: string } }).error?.code };
   };
